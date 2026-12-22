@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Midpoint Visualizer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #1e293b;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: row;
+      height: 100dvh;
+    }
+
+    .sidebar {
+      width: 355px;
+      flex-shrink: 0;
+      border-right: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    h1 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint { font-size: 11px; color: #64748b; }
+
+    /* Search box */
+    .search-wrap { position: relative; }
+    .search-row { display: flex; gap: 6px; }
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #fff;
+    }
+    .search-row input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+    .search-row button { flex: 0 0 auto; padding: 0 12px; }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      z-index: 30;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .search-result-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: #eff6ff; }
+    .search-result-title { font-weight: 600; font-size: 12px; color: #0f172a; }
+    .search-result-sub { font-size: 11px; color: #64748b; margin-top: 1px; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      flex: 1;
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:hover { background: #e2e8f0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    button.primary:hover { background: #1d4ed8; }
+    button.danger-subtle { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    button.danger-subtle:hover { background: #fee2e2; }
+
+    .mode-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 6px;
+      gap: 3px;
+    }
+    .mode-tabs button {
+      min-height: 30px;
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .mode-tabs button.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #f8fafc;
+    }
+    .card.pub-card {
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot.centroid { background: #ef4444; }
+    .dot.minimax { background: #10b981; border-radius: 2px; transform: rotate(45deg); }
+    .dot.pub { background: #d97706; }
+
+    .coord-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #334155;
+      margin-bottom: 7px;
+      user-select: all;
+    }
+    .pub-name { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 2px; }
+    .pub-meta { font-size: 11.5px; color: #78350f; margin-bottom: 7px; }
+
+    .card-actions { display: flex; gap: 5px; }
+    .card-actions a, .card-actions button {
+      flex: 1;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 4px 6px;
+      font-size: 11px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .card-actions a:hover, .card-actions button:hover { background: #f1f5f9; }
+    .card-actions a.disabled { opacity: 0.45; pointer-events: none; }
+    .card-actions button.pub-btn {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .card-actions button.pub-btn:hover { background: #fde68a; }
+
+    .close-btn {
+      flex: 0 0 auto;
+      min-height: 22px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #92400e;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .close-btn:hover { background: #fde68a; }
+
+    .pub-list {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid #fde68a;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pub-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      cursor: pointer;
+      color: #78350f;
+    }
+    .pub-item:hover { background: #fef3c7; }
+    .pub-item.selected { background: #fde68a; font-weight: 700; color: #451a03; }
+    .pub-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 215px; }
+
+    .empty-state {
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #f8fafc;
+    }
+    .progress-hint {
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .midpoints-section {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .table-note {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { padding: 5px 3px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: middle; }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    th { color: #64748b; font-size: 10px; text-transform: uppercase; }
+    tbody tr.pt-row { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr.pt-row:hover { background: #f8fafc; }
+    tbody tr.pt-row.active-row { background: #eff6ff; }
+    .col-pub { color: #b45309; font-weight: 600; }
+    .pt-cell {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 125px;
+    }
+    .pt-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .pt-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+      color: #334155;
+      font-size: 11px;
+    }
+    .del-pt-btn {
+      flex: 0 0 auto;
+      min-height: 30px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 16px;
+      line-height: 1;
+      border-radius: 6px;
+    }
+    .del-pt-btn:hover { background: #fee2e2; color: #b91c1c; }
+
+    details.raw-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+    }
+    details.raw-box summary {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      margin-top: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      resize: vertical;
+      line-height: 1.45;
+      background: #fff;
+    }
+    textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+
+    .hidden { display: none !important; }
+
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #e2e8f0;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .map-wrap.dragging { cursor: grabbing; }
+    .map-wrap.over-marker { cursor: pointer; }
+    #tiles, #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #tiles img {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform;
+    }
+    #overlay { pointer-events: none; }
+
+    .map-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+    .map-controls button {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+      font-size: 16px;
+      line-height: 1;
+    }
+    #btn-expand-map { display: none; font-size: 14px; }
+
+    .attribution {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      color: #475569;
+      z-index: 10;
+    }
+
+    /* Floating toast over map */
+    .map-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      max-width: calc(100% - 24px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      z-index: 20;
+      backdrop-filter: blur(4px);
+    }
+    .map-toast span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .undo-link {
+      flex: 0 0 auto;
+      min-height: 24px;
+      padding: 2px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid #60a5fa;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .undo-link:hover { background: #1d4ed8; }
+
+    /* On-map pin popover */
+    .pin-popover {
+      position: absolute;
+      z-index: 25;
+      min-width: 175px;
+      max-width: 240px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
+      transform: translate(-50%, calc(-100% - 16px));
+      pointer-events: auto;
+    }
+    .pin-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .pin-popover-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pin-popover-close {
+      flex: 0 0 auto;
+      min-height: 22px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+    .pin-popover-close:hover { background: #f1f5f9; color: #0f172a; }
+    .pin-popover-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+    .pin-popover-actions { display: flex; gap: 6px; }
+    .pin-popover-actions button {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    /* Touch long-press feedback ring */
+    .longpress-ring {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #2563eb;
+      background: rgba(37, 99, 235, 0.16);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      z-index: 15;
+      animation: lpGrow 0.35s ease-out forwards;
+    }
+    @keyframes lpGrow {
+      to { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    /* Mobile stacked layout: map on top, scrollable panel below */
+    @media (max-width: 767px) {
+      body { flex-direction: column-reverse; }
+      .map-wrap {
+        flex: 0 0 46dvh;
+        min-height: 240px;
+        border-bottom: 1px solid #cbd5e1;
+        transition: flex-basis 0.2s ease;
+      }
+      body.map-expanded .map-wrap { flex-basis: 74dvh; }
+      #btn-expand-map { display: inline-flex; align-items: center; justify-content: center; }
+      .sidebar {
+        width: 100%;
+        flex: 1;
+        border-right: none;
+        padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+      }
+      .search-row input, textarea { font-size: 15px; }
+      .del-pt-btn { width: 34px; height: 34px; min-height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>
+      <span>Midpoint Visualizer</span>
+      <span class="hint" id="pt-count">0 pts</span>
+    </h1>
+
+    <div class="search-wrap">
+      <div class="search-row">
+        <input id="search-input" type="text" autocomplete="off" placeholder="Enter Eircode, address, or coords..." />
+        <button id="btn-search" class="primary">Add</button>
+      </div>
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-gps">Use My Location</button>
+      <button id="btn-fit" disabled>Fit</button>
+      <button id="btn-share" disabled>Share</button>
+      <button id="btn-clear" class="danger-subtle" title="Remove all points" disabled>Clear</button>
+    </div>
+
+    <div id="midpoints-section" class="midpoints-section hidden">
+      <div class="mode-tabs" id="mode-tabs">
+        <button data-mode="both" class="active">Both</button>
+        <button data-mode="centroid">Average</button>
+        <button data-mode="minimax">Fairest</button>
+      </div>
+
+      <div class="card" id="card-centroid">
+        <div class="card-header">
+          <span class="badge"><span class="dot centroid"></span>Average Center</span>
+        </div>
+        <div class="card-sub">Balances overall distances across all points</div>
+        <div class="coord-val" id="val-centroid">—</div>
+        <div class="card-actions">
+          <button id="copy-centroid" disabled>Copy</button>
+          <a id="link-centroid" class="disabled" href="#" target="_blank" rel="noopener">Maps</a>
+          <button id="pub-centroid" class="pub-btn" disabled>Find Pub</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-minimax">
+        <div class="card-header">
+          <span class="badge"><span class="dot minimax"></span>Fairest Center</span>
+          <span class="hint" id="val-radius"></span>
+        </div>
+        <div class="card-sub">Equalizes the longest trip for anyone</div>
+        <div class="coord-val" id="val-minimax">—</div>
+        <div class="card-actions">
+          <button id="copy-minimax" disabled>Copy</button>
+          <a id="link-minimax" class="disabled" href="#" target="_blank" rel="noopener">Maps</a>
+          <button id="pub-minimax" class="pub-btn" disabled>Find Pub</button>
+        </div>
+      </div>
+
+      <div class="card pub-card hidden" id="card-pub">
+        <div class="card-header">
+          <span class="badge"><span class="dot pub"></span><span id="pub-title">Closest Pub</span></span>
+          <button id="close-pub" class="close-btn" aria-label="Clear pub" title="Clear pub">×</button>
+        </div>
+        <div class="pub-name" id="val-pub-name">—</div>
+        <div class="pub-meta" id="val-pub-meta"></div>
+        <div class="card-actions">
+          <button id="copy-pub">Copy Coords</button>
+          <a id="link-pub" href="#" target="_blank" rel="noopener">Open in Maps</a>
+        </div>
+        <div class="pub-list" id="pub-list"></div>
+      </div>
+    </div>
+
+    <div id="empty-state" class="empty-state">
+      Search an <strong>Eircode or address</strong> above, tap <strong>Use My Location</strong>, or drop pins on the map (<strong>click</strong> on desktop, <strong>long-press</strong> on touch).<br />
+      Click or tap any pin to inspect or remove it.
+    </div>
+
+    <div id="one-point-hint" class="progress-hint hidden">
+      Add 1 more point to calculate midpoints.
+    </div>
+
+    <div id="points-section" class="hidden">
+      <table id="dist-table">
+        <thead>
+          <tr>
+            <th>Point</th>
+            <th>Average</th>
+            <th>Fairest</th>
+            <th id="th-pub" class="col-pub hidden">Pub</th>
+            <th style="width:34px;"></th>
+          </tr>
+        </thead>
+        <tbody id="dist-body"></tbody>
+      </table>
+      <div class="table-note">Straight-line distances (as the crow flies) · Click a row to focus on map.</div>
+    </div>
+
+    <details class="raw-box">
+      <summary>Bulk paste / edit coordinates</summary>
+      <textarea id="coords-input" spellcheck="false" placeholder="lat, lng | Optional label (or Google Maps URLs, one per line)"></textarea>
+    </details>
+
+    <div class="hint">Click (or long-press on touch) map to add · Click/tap a pin to remove · Drag to pan · Pinch/scroll to zoom.</div>
+  </aside>
+
+  <main class="map-wrap" id="map">
+    <div id="tiles"></div>
+    <svg id="overlay"></svg>
+    <div id="longpress-ring" class="longpress-ring hidden"></div>
+    <div id="pin-popover" class="pin-popover hidden" role="dialog" aria-label="Selected point">
+      <div class="pin-popover-head">
+        <span id="popover-title" class="pin-popover-title">Point</span>
+        <button id="popover-close" class="pin-popover-close" aria-label="Close">×</button>
+      </div>
+      <div id="popover-coords" class="pin-popover-coords"></div>
+      <div class="pin-popover-actions">
+        <button id="popover-remove" class="danger-subtle">Remove Pin</button>
+      </div>
+    </div>
+    <div id="map-toast" class="map-toast hidden" role="status" aria-live="polite">
+      <span id="status"></span>
+      <button id="btn-undo" class="undo-link hidden">Undo</button>
+    </div>
+    <div class="map-controls">
+      <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="btn-expand-map" aria-label="Toggle map height" title="Toggle map height">⇕</button>
+    </div>
+    <div class="attribution">Tiles © Esri · Search &amp; POIs © OpenStreetMap</div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "midpoint_visualizer_coords_v2";
+    const TILE_SIZE = 256;
+    const TILE_URL = (z, x, y) =>
+      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+
+    const OVERPASS_ENDPOINTS = [
+      "https://overpass.private.coffee/api/interpreter",
+      "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "https://overpass-api.de/api/interpreter",
+    ];
+
+    const EIRCODE_RX = /^([AC-FHKNPRTV-Y]\d[0-9W])\s?([0-9AC-FHKNPRTV-Y]{4})$/i;
+
+    const state = {
+      points: [],
+      centroid: null,
+      minimax: null,
+      pubs: [],
+      selectedPubIndex: 0,
+      pubAnchor: null,
+      pubAnchorLabel: "",
+      mode: "both",
+      center: { lat: 53.35, lng: -7.75 },
+      zoom: 7,
+      tiles: new Map(),
+      lastInputSnapshot: null,
+      hoveredPointIndex: -1,
+      selectedPointIndex: -1,
+      lastMarkerTap: null,
+      lastEmptyTap: null,
+    };
+
+    // --- DOM refs ---
+    const elSearchInput = document.getElementById("search-input");
+    const elBtnSearch = document.getElementById("btn-search");
+    const elSearchResults = document.getElementById("search-results");
+    const elBtnFit = document.getElementById("btn-fit");
+    const elBtnShare = document.getElementById("btn-share");
+    const elBtnClear = document.getElementById("btn-clear");
+    const elInput = document.getElementById("coords-input");
+    const elPtCount = document.getElementById("pt-count");
+    const elMapToast = document.getElementById("map-toast");
+    const elStatus = document.getElementById("status");
+    const elBtnUndo = document.getElementById("btn-undo");
+    const elMidpointsSection = document.getElementById("midpoints-section");
+    const elOnePointHint = document.getElementById("one-point-hint");
+    const elPointsSection = document.getElementById("points-section");
+    const elValCentroid = document.getElementById("val-centroid");
+    const elValMinimax = document.getElementById("val-minimax");
+    const elValRadius = document.getElementById("val-radius");
+    const elCopyCentroid = document.getElementById("copy-centroid");
+    const elCopyMinimax = document.getElementById("copy-minimax");
+    const elLinkCentroid = document.getElementById("link-centroid");
+    const elLinkMinimax = document.getElementById("link-minimax");
+    const elPubCentroid = document.getElementById("pub-centroid");
+    const elPubMinimax = document.getElementById("pub-minimax");
+    const elCardPub = document.getElementById("card-pub");
+    const elPubTitle = document.getElementById("pub-title");
+    const elValPubName = document.getElementById("val-pub-name");
+    const elValPubMeta = document.getElementById("val-pub-meta");
+    const elLinkPub = document.getElementById("link-pub");
+    const elPubList = document.getElementById("pub-list");
+    const elEmptyState = document.getElementById("empty-state");
+    const elDistTable = document.getElementById("dist-table");
+    const elThPub = document.getElementById("th-pub");
+    const elDistBody = document.getElementById("dist-body");
+    const elMap = document.getElementById("map");
+    const elTiles = document.getElementById("tiles");
+    const elOverlay = document.getElementById("overlay");
+    const elLongpressRing = document.getElementById("longpress-ring");
+    const elPinPopover = document.getElementById("pin-popover");
+    const elPopoverTitle = document.getElementById("popover-title");
+    const elPopoverCoords = document.getElementById("popover-coords");
+    const elPopoverRemove = document.getElementById("popover-remove");
+    const elPopoverClose = document.getElementById("popover-close");
+
+    // --- Utilities ---
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const toDeg = (rad) => (rad * 180) / Math.PI;
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    // --- Geospatial math ---
+    function haversineKm(a, b) {
+      const R = 6371.0;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const s =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+    }
+
+    function sphericalCentroid(pts) {
+      let x = 0, y = 0, z = 0;
+      for (const p of pts) {
+        const lat = toRad(p.lat);
+        const lng = toRad(p.lng);
+        x += Math.cos(lat) * Math.cos(lng);
+        y += Math.cos(lat) * Math.sin(lng);
+        z += Math.sin(lat);
+      }
+      const n = pts.length;
+      x /= n; y /= n; z /= n;
+      return {
+        lat: toDeg(Math.atan2(z, Math.hypot(x, y))),
+        lng: toDeg(Math.atan2(y, x)),
+      };
+    }
+
+    function smallestEnclosingCircle(pts) {
+      if (pts.length === 1) return { lat: pts[0].lat, lng: pts[0].lng, radiusKm: 0 };
+
+      const lat0 = pts.reduce((s, p) => s + p.lat, 0) / pts.length;
+      const lng0 = pts.reduce((s, p) => s + p.lng, 0) / pts.length;
+      const kx = 111.32 * Math.cos(toRad(lat0));
+      const ky = 110.574;
+      const xy = pts.map((p) => ({ x: (p.lng - lng0) * kx, y: (p.lat - lat0) * ky }));
+
+      const enclosesAll = (cx, cy, r) =>
+        xy.every((p) => Math.hypot(p.x - cx, p.y - cy) <= r + 1e-6);
+
+      let best = null;
+
+      for (let i = 0; i < xy.length; i++) {
+        for (let j = i + 1; j < xy.length; j++) {
+          const cx = (xy[i].x + xy[j].x) / 2;
+          const cy = (xy[i].y + xy[j].y) / 2;
+          const r = Math.hypot(xy[i].x - xy[j].x, xy[i].y - xy[j].y) / 2;
+          if (enclosesAll(cx, cy, r) && (!best || r < best.r)) {
+            best = { cx, cy, r };
+          }
+        }
+      }
+
+      for (let i = 0; i < xy.length; i++) {
+        for (let j = i + 1; j < xy.length; j++) {
+          for (let k = j + 1; k < xy.length; k++) {
+            const a = xy[i], b = xy[j], c = xy[k];
+            const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+            if (Math.abs(d) < 1e-9) continue;
+            const a2 = a.x * a.x + a.y * a.y;
+            const b2 = b.x * b.x + b.y * b.y;
+            const c2 = c.x * c.x + c.y * c.y;
+            const ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d;
+            const uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d;
+            const r = Math.hypot(a.x - ux, a.y - uy);
+            if (enclosesAll(ux, uy, r) && (!best || r < best.r)) {
+              best = { cx: ux, cy: uy, r };
+            }
+          }
+        }
+      }
+
+      const center = { lat: lat0 + best.cy / ky, lng: lng0 + best.cx / kx };
+      const radiusKm = Math.max(...pts.map((p) => haversineKm(p, center)));
+      return { ...center, radiusKm };
+    }
+
+    // --- Eircode & Address Search (Nominatim -> Photon fallback) ---
+    function hideSearchResults() {
+      elSearchResults.classList.add("hidden");
+      elSearchResults.innerHTML = "";
+      elSearchResults._results = null;
+    }
+
+    function showSearchResults(results) {
+      elSearchResults._results = results;
+      elSearchResults.innerHTML = results
+        .map(
+          (r, i) => `
+          <div class="search-result-item" data-idx="${i}">
+            <div class="search-result-title">${esc(r.label)}</div>
+            ${r.subtitle ? `<div class="search-result-sub">${esc(r.subtitle)}</div>` : ""}
+          </div>`
+        )
+        .join("");
+      elSearchResults.classList.remove("hidden");
+    }
+
+    async function geocodeNominatim(query, isEircode) {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        q: query,
+        limit: "5",
+        addressdetails: "1",
+      });
+      if (isEircode) params.set("countrycodes", "ie");
+      const data = await fetchJsonWithTimeout(`https://nominatim.openstreetmap.org/search?${params}`, 8000);
+      if (!Array.isArray(data)) return [];
+      return data
+        .map((item) => {
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lon);
+          if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+          const parts = (item.display_name || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const label = isEircode ? query.toUpperCase() : (item.name || parts[0] || query);
+          const subtitle = parts.slice(isEircode ? 0 : 1, 4).join(", ");
+          return { lat, lng, label, subtitle };
+        })
+        .filter(Boolean);
+    }
+
+    async function geocodePhoton(query, isEircode) {
+      const params = new URLSearchParams({
+        q: isEircode ? `${query}, Ireland` : query,
+        limit: "5",
+        lat: state.center.lat.toFixed(4),
+        lon: state.center.lng.toFixed(4),
+      });
+      const data = await fetchJsonWithTimeout(`https://photon.komoot.io/api/?${params}`, 8000);
+      return (data.features || [])
+        .map((f) => {
+          const coords = f.geometry?.coordinates;
+          if (!coords || coords.length < 2) return null;
+          const [lng, lat] = coords;
+          const p = f.properties || {};
+          const label = isEircode
+            ? query.toUpperCase()
+            : p.name || [p.housenumber, p.street].filter(Boolean).join(" ") || p.postcode || query;
+          const subtitle = [p.street, p.city || p.town || p.village, p.county, p.country]
+            .filter((v, idx, arr) => v && v !== label && arr.indexOf(v) === idx)
+            .join(", ");
+          return { lat, lng, label, subtitle };
+        })
+        .filter(Boolean);
+    }
+
+    async function handleSearchSubmit() {
+      const raw = elSearchInput.value.trim();
+      if (!raw) return;
+
+      hideSearchResults();
+
+      // Direct coordinates or Google Maps URL
+      const direct = parseLine(raw);
+      if (direct) {
+        appendPoint(direct, direct.label || "", `Added P${state.points.length + 1}`, true);
+        elSearchInput.value = "";
+        return;
+      }
+
+      const eircodeMatch = raw.match(EIRCODE_RX);
+      const isEircode = Boolean(eircodeMatch);
+      const query = isEircode
+        ? `${eircodeMatch[1].toUpperCase()} ${eircodeMatch[2].toUpperCase()}`
+        : raw;
+
+      elBtnSearch.disabled = true;
+      setStatus(`Searching "${query}"...`, 12000);
+
+      try {
+        let results = [];
+        try {
+          results = await geocodeNominatim(query, isEircode);
+        } catch {}
+        if (!results.length) {
+          try {
+            results = await geocodePhoton(query, isEircode);
+          } catch {}
+        }
+
+        if (!results.length) {
+          setStatus(`No matches found for "${query}".`);
+          return;
+        }
+
+        if (results.length === 1 || isEircode) {
+          const top = results[0];
+          const detail = top.subtitle ? ` — ${top.subtitle}` : "";
+          appendPoint(top, top.label, `Added ${top.label}${detail}`, true);
+          elSearchInput.value = "";
+        } else {
+          showSearchResults(results);
+          setStatus(`Select a match for "${query}".`, 4000);
+        }
+      } catch (err) {
+        setStatus(`Search failed (${err.message}).`);
+      } finally {
+        elBtnSearch.disabled = false;
+      }
+    }
+
+    // --- Resilient Pub Search (Photon -> Overpass -> Nominatim) ---
+    function bboxAround(anchor, radiusKm) {
+      const dLat = radiusKm / 110.574;
+      const dLng = radiusKm / (111.32 * Math.max(0.1, Math.cos(toRad(anchor.lat))));
+      return {
+        south: clamp(anchor.lat - dLat, -85, 85),
+        north: clamp(anchor.lat + dLat, -85, 85),
+        west: clamp(anchor.lng - dLng, -180, 180),
+        east: clamp(anchor.lng + dLng, -180, 180),
+      };
+    }
+
+    async function queryOverpass(ql) {
+      let lastErr = null;
+      for (const url of OVERPASS_ENDPOINTS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: "data=" + encodeURIComponent(ql),
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          clearTimeout(timer);
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Overpass lookup failed");
+    }
+
+    function buildPubAddress(tags = {}) {
+      const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+      const place = tags["addr:suburb"] || tags["addr:village"] || tags["addr:town"] || tags["addr:city"] || "";
+      return [street, place].filter(Boolean).join(", ");
+    }
+
+    async function searchPubsPhoton(anchor, radiusKm) {
+      const url = `https://photon.komoot.io/reverse?lat=${anchor.lat.toFixed(6)}&lon=${anchor.lng.toFixed(6)}&radius=${radiusKm}&osm_tag=amenity:pub&limit=20`;
+      const data = await fetchJsonWithTimeout(url, 8000);
+      return (data.features || [])
+        .map((f) => {
+          const coords = f.geometry?.coordinates;
+          if (!coords || coords.length < 2) return null;
+          const [lng, lat] = coords;
+          const p = f.properties || {};
+          const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+          const place = p.district || p.city || p.town || p.village || p.county || "";
+          return {
+            name: (p.name || "").trim(),
+            lat,
+            lng,
+            address: [street, place].filter(Boolean).join(", "),
+            distKm: haversineKm(anchor, { lat, lng }),
+          };
+        })
+        .filter((p) => p && p.distKm <= radiusKm + 0.5)
+        .sort((a, b) => a.distKm - b.distKm);
+    }
+
+    async function searchPubsOverpass(anchor, radiusKm) {
+      const b = bboxAround(anchor, radiusKm);
+      const ql = `[out:json][timeout:10];nwr["amenity"="pub"](${b.south.toFixed(5)},${b.west.toFixed(5)},${b.north.toFixed(5)},${b.east.toFixed(5)});out center tags;`;
+      const data = await queryOverpass(ql);
+      return (data.elements || [])
+        .map((el) => {
+          const lat = el.lat ?? el.center?.lat;
+          const lng = el.lon ?? el.center?.lon;
+          if (lat == null || lng == null) return null;
+          return {
+            name: el.tags?.name?.trim() || "",
+            lat,
+            lng,
+            address: buildPubAddress(el.tags),
+            distKm: haversineKm(anchor, { lat, lng }),
+          };
+        })
+        .filter((p) => p && p.distKm <= radiusKm + 1)
+        .sort((a, b) => a.distKm - b.distKm);
+    }
+
+    async function searchPubsNominatim(anchor, radiusKm) {
+      const b = bboxAround(anchor, radiusKm);
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        q: "[pub]",
+        viewbox: `${b.west.toFixed(5)},${b.north.toFixed(5)},${b.east.toFixed(5)},${b.south.toFixed(5)}`,
+        bounded: "1",
+        limit: "30",
+        addressdetails: "1",
+      });
+      const data = await fetchJsonWithTimeout(`https://nominatim.openstreetmap.org/search?${params}`, 8000);
+      if (!Array.isArray(data)) return [];
+      return data
+        .map((item) => {
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lon);
+          if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+          const addr = item.address || {};
+          const name = (item.name || addr.pub || (item.display_name || "").split(",")[0] || "").trim();
+          const street = [addr.house_number, addr.road].filter(Boolean).join(" ");
+          const place = addr.suburb || addr.village || addr.town || addr.city || addr.county || "";
+          return {
+            name,
+            lat,
+            lng,
+            address: [street, place].filter(Boolean).join(", "),
+            distKm: haversineKm(anchor, { lat, lng }),
+          };
+        })
+        .filter((p) => p && p.distKm <= radiusKm + 1)
+        .sort((a, b) => a.distKm - b.distKm);
+    }
+
+    async function findClosestPub(anchor, anchorLabel) {
+      if (!anchor) return;
+      const pubBtns = document.querySelectorAll(".pub-btn");
+      pubBtns.forEach((b) => (b.disabled = true));
+      setStatus(`Searching pubs near ${anchorLabel}...`, 15000);
+
+      try {
+        const providers = [
+          { name: "Photon", fn: searchPubsPhoton },
+          { name: "Overpass", fn: searchPubsOverpass },
+          { name: "Nominatim", fn: searchPubsNominatim },
+        ];
+
+        let raw = [];
+        let anySucceeded = false;
+        let lastErr = null;
+
+        for (const provider of providers) {
+          try {
+            for (const radiusKm of [5, 15]) {
+              const hits = await provider.fn(anchor, radiusKm);
+              anySucceeded = true;
+              if (hits.length) {
+                raw = hits;
+                break;
+              }
+            }
+            if (raw.length) break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        if (!anySucceeded && lastErr) {
+          throw lastErr;
+        }
+
+        const named = raw.filter((p) => p.name);
+        const pool = named.length ? named : raw.map((p) => ({ ...p, name: "Unnamed Pub" }));
+        const deduped = [];
+        for (const p of pool) {
+          const dup = deduped.some(
+            (q) => q.name.toLowerCase() === p.name.toLowerCase() && haversineKm(p, q) < 0.15
+          );
+          if (!dup) deduped.push(p);
+          if (deduped.length >= 5) break;
+        }
+
+        if (!deduped.length) {
+          setStatus(`No pubs found within 15 km of ${anchorLabel}.`);
+          return;
+        }
+
+        state.pubs = deduped;
+        state.selectedPubIndex = 0;
+        state.pubAnchor = anchor;
+        state.pubAnchorLabel = anchorLabel;
+
+        renderPubCard();
+        renderDistanceTable();
+        renderOverlay();
+        setStatus(`Found ${deduped[0].name} (${deduped[0].distKm.toFixed(2)} km away).`);
+      } catch (err) {
+        setStatus(`Pub search failed (${err.message}). Try again.`);
+      } finally {
+        const hasMidpoints = state.points.length >= 2;
+        pubBtns.forEach((b) => (b.disabled = !hasMidpoints));
+      }
+    }
+
+    function clearPubs() {
+      state.pubs = [];
+      state.selectedPubIndex = 0;
+      state.pubAnchor = null;
+      state.pubAnchorLabel = "";
+      elCardPub.classList.add("hidden");
+      elThPub.classList.add("hidden");
+      renderDistanceTable();
+      renderOverlay();
+    }
+
+    function renderPubCard() {
+      const pub = state.pubs[state.selectedPubIndex];
+      if (!pub) {
+        elCardPub.classList.add("hidden");
+        elThPub.classList.add("hidden");
+        return;
+      }
+
+      elCardPub.classList.remove("hidden");
+      elThPub.classList.remove("hidden");
+      elPubTitle.textContent = `Closest Pub to ${state.pubAnchorLabel}`;
+      elValPubName.textContent = pub.name;
+
+      const metaParts = [`${pub.distKm.toFixed(2)} km from ${state.pubAnchorLabel}`];
+      if (pub.address) metaParts.push(pub.address);
+      elValPubMeta.textContent = metaParts.join(" · ");
+
+      elLinkPub.href = `https://www.google.com/maps/search/${encodeURIComponent(pub.name)}/@${pub.lat.toFixed(6)},${pub.lng.toFixed(6)},16z`;
+
+      elPubList.innerHTML = state.pubs
+        .map(
+          (p, i) => `
+          <div class="pub-item ${i === state.selectedPubIndex ? "selected" : ""}" data-idx="${i}">
+            <span class="pub-item-name">${i + 1}. ${esc(p.name)}</span>
+            <span>${p.distKm.toFixed(2)} km</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    // --- Web Mercator projection (supports fractional zoom) ---
+    const lngToTileX = (lng, z) => ((lng + 180) / 360) * 2 ** z;
+    const latToTileY = (lat, z) => {
+      const rad = toRad(clamp(lat, -85.0511, 85.0511));
+      return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * 2 ** z;
+    };
+    const tileXToLng = (x, z) => (x / 2 ** z) * 360 - 180;
+    const tileYToLat = (y, z) => {
+      const n = Math.PI - (2 * Math.PI * y) / 2 ** z;
+      return toDeg(Math.atan(Math.sinh(n)));
+    };
+
+    function latLngToPx(lat, lng) {
+      const w = elMap.clientWidth;
+      const h = elMap.clientHeight;
+      const cx = lngToTileX(state.center.lng, state.zoom) * TILE_SIZE;
+      const cy = latToTileY(state.center.lat, state.zoom) * TILE_SIZE;
+      return {
+        x: lngToTileX(lng, state.zoom) * TILE_SIZE - cx + w / 2,
+        y: latToTileY(lat, state.zoom) * TILE_SIZE - cy + h / 2,
+      };
+    }
+
+    function pxToLatLng(px, py) {
+      const w = elMap.clientWidth;
+      const h = elMap.clientHeight;
+      const cx = lngToTileX(state.center.lng, state.zoom) * TILE_SIZE;
+      const cy = latToTileY(state.center.lat, state.zoom) * TILE_SIZE;
+      return {
+        lat: tileYToLat((py - h / 2 + cy) / TILE_SIZE, state.zoom),
+        lng: tileXToLng((px - w / 2 + cx) / TILE_SIZE, state.zoom),
+      };
+    }
+
+    // --- Coordinate & Google Maps URL parser ---
+    function parseLine(rawLine) {
+      const pipeIdx = rawLine.indexOf("|");
+      const coordPart = (pipeIdx >= 0 ? rawLine.slice(0, pipeIdx) : rawLine).trim();
+      const label = pipeIdx >= 0 ? rawLine.slice(pipeIdx + 1).trim() : "";
+
+      const patterns = [
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /[?&](?:q|query)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/,
+      ];
+      for (const rx of patterns) {
+        const m = coordPart.match(rx);
+        if (!m) continue;
+        const lat = parseFloat(m[1]);
+        const lng = parseFloat(m[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+          return { lat, lng, label };
+        }
+      }
+      return null;
+    }
+
+    function parseCoords(text) {
+      const pts = [];
+      const lines = text.split(/\r?\n/);
+      lines.forEach((line, lineIndex) => {
+        const pt = parseLine(line.trim());
+        if (pt) pts.push({ ...pt, lineIndex });
+      });
+      return pts;
+    }
+
+    const fmtCoord = (p) => `${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}`;
+    const mapsUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
+
+    function renderDistanceTable() {
+      if (!state.points.length) {
+        elPointsSection.classList.add("hidden");
+        elEmptyState.classList.remove("hidden");
+        elDistBody.innerHTML = "";
+        return;
+      }
+
+      elEmptyState.classList.add("hidden");
+      elPointsSection.classList.remove("hidden");
+      const pub = state.pubs[state.selectedPubIndex] || null;
+      const hasMid = Boolean(state.centroid && state.minimax);
+
+      elDistBody.innerHTML = state.points
+        .map((p, idx) => {
+          const dc = hasMid ? `${haversineKm(p, state.centroid).toFixed(2)} km` : "—";
+          const dm = hasMid ? `${haversineKm(p, state.minimax).toFixed(2)} km` : "—";
+          const dpCell = pub
+            ? `<td class="col-pub">${haversineKm(p, pub).toFixed(2)} km</td>`
+            : "";
+          const labelText = p.label || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+          const activeCls = idx === state.selectedPointIndex ? " active-row" : "";
+          return `
+            <tr class="pt-row${activeCls}" data-pt-idx="${idx}">
+              <td>
+                <div class="pt-cell" title="${esc(labelText)}">
+                  <span class="pt-num">${idx + 1}</span>
+                  <span class="pt-label">${esc(labelText)}</span>
+                </div>
+              </td>
+              <td>${dc}</td>
+              <td>${dm}</td>
+              ${dpCell}
+              <td><button class="del-pt-btn" data-del-idx="${idx}" aria-label="Remove point ${idx + 1}" title="Remove point ${idx + 1}">×</button></td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function setMidpointControlsEnabled(enabled) {
+      elCopyCentroid.disabled = !enabled;
+      elCopyMinimax.disabled = !enabled;
+      elPubCentroid.disabled = !enabled;
+      elPubMinimax.disabled = !enabled;
+      elLinkCentroid.classList.toggle("disabled", !enabled);
+      elLinkMinimax.classList.toggle("disabled", !enabled);
+    }
+
+    function setPointActionsEnabled(hasPoints) {
+      elBtnFit.disabled = !hasPoints;
+      elBtnShare.disabled = !hasPoints;
+      elBtnClear.disabled = !hasPoints;
+    }
+
+    function focusOnCoord(pt, minZoom = 13) {
+      if (!pt) return;
+      state.center = { lat: clamp(pt.lat, -85, 85), lng: pt.lng };
+      state.zoom = clamp(Math.max(state.zoom, minZoom), 2, 18);
+      renderMap();
+    }
+
+    function updatePinPopoverPosition() {
+      const pt = state.points[state.selectedPointIndex];
+      if (!pt) {
+        elPinPopover.classList.add("hidden");
+        return;
+      }
+      const { x, y } = latLngToPx(pt.lat, pt.lng);
+      const w = elMap.clientWidth;
+      const h = elMap.clientHeight;
+      if (x < -20 || x > w + 20 || y < 20 || y > h + 20) {
+        elPinPopover.classList.add("hidden");
+        return;
+      }
+      elPinPopover.classList.remove("hidden");
+      const clampedX = clamp(x, 100, Math.max(100, w - 100));
+      const clampedY = clamp(y, 92, h - 10);
+      elPinPopover.style.left = `${Math.round(clampedX)}px`;
+      elPinPopover.style.top = `${Math.round(clampedY)}px`;
+    }
+
+    function openPinPopover(idx) {
+      const pt = state.points[idx];
+      if (!pt) return;
+      state.selectedPointIndex = idx;
+      elPopoverTitle.textContent = pt.label ? `P${idx + 1} · ${pt.label}` : `Point ${idx + 1}`;
+      elPopoverCoords.textContent = `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
+      renderDistanceTable();
+      renderOverlay();
+      updatePinPopoverPosition();
+    }
+
+    function closePinPopover() {
+      if (state.selectedPointIndex === -1 && elPinPopover.classList.contains("hidden")) return;
+      state.selectedPointIndex = -1;
+      elPinPopover.classList.add("hidden");
+      renderDistanceTable();
+      renderOverlay();
+    }
+
+    function selectPub(idx, shouldFocus = true) {
+      const pub = state.pubs[idx];
+      if (!pub) return;
+      state.selectedPubIndex = idx;
+      renderPubCard();
+      renderDistanceTable();
+      if (shouldFocus) {
+        focusOnCoord(pub, 13);
+      } else {
+        renderOverlay();
+      }
+    }
+
+    function recompute(shouldFit = false) {
+      state.points = parseCoords(elInput.value);
+      state.hoveredPointIndex = -1;
+      state.selectedPointIndex = -1;
+      elPinPopover.classList.add("hidden");
+      elPtCount.textContent = `${state.points.length} pt${state.points.length === 1 ? "" : "s"}`;
+      setPointActionsEnabled(state.points.length > 0);
+      saveCoords(elInput.value);
+
+      state.pubs = [];
+      state.pubAnchor = null;
+      elCardPub.classList.add("hidden");
+      elThPub.classList.add("hidden");
+
+      if (state.points.length < 2) {
+        state.centroid = null;
+        state.minimax = null;
+        elMidpointsSection.classList.add("hidden");
+        elOnePointHint.classList.toggle("hidden", state.points.length !== 1);
+        elValCentroid.textContent = "—";
+        elValMinimax.textContent = "—";
+        elValRadius.textContent = "";
+        setMidpointControlsEnabled(false);
+        renderDistanceTable();
+        if (shouldFit && state.points.length === 1) fitBounds();
+        renderMap();
+        return;
+      }
+
+      elMidpointsSection.classList.remove("hidden");
+      elOnePointHint.classList.add("hidden");
+
+      state.centroid = sphericalCentroid(state.points);
+      state.minimax = smallestEnclosingCircle(state.points);
+      setMidpointControlsEnabled(true);
+
+      elValCentroid.textContent = fmtCoord(state.centroid);
+      elLinkCentroid.href = mapsUrl(state.centroid);
+
+      elValMinimax.textContent = fmtCoord(state.minimax);
+      elValRadius.textContent = `Max ${state.minimax.radiusKm.toFixed(1)} km`;
+      elLinkMinimax.href = mapsUrl(state.minimax);
+
+      renderDistanceTable();
+      if (shouldFit) fitBounds();
+      renderMap();
+    }
+
+    function fitBounds() {
+      if (!state.points.length) return;
+      const w = elMap.clientWidth || 360;
+      const h = elMap.clientHeight || 360;
+
+      if (state.points.length === 1) {
+        state.center = { lat: state.points[0].lat, lng: state.points[0].lng };
+        state.zoom = 13;
+        return;
+      }
+
+      const lats = state.points.map((p) => p.lat);
+      const lngs = state.points.map((p) => p.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+
+      state.center = { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2 };
+
+      for (let z = 16; z >= 2; z -= 0.25) {
+        const dx = Math.abs(lngToTileX(maxLng, z) - lngToTileX(minLng, z)) * TILE_SIZE;
+        const dy = Math.abs(latToTileY(minLat, z) - latToTileY(maxLat, z)) * TILE_SIZE;
+        if (dx <= w * 0.72 && dy <= h * 0.72) {
+          state.zoom = z;
+          return;
+        }
+      }
+      state.zoom = 2;
+    }
+
+    // --- Add / Remove points ---
+    function appendPoint(pt, label, statusMsg, shouldFit = false) {
+      state.lastInputSnapshot = elInput.value;
+      const cleanLabel = (label || "").replace(/\|/g, "-").trim();
+      const line = cleanLabel ? `${fmtCoord(pt)} | ${cleanLabel}` : fmtCoord(pt);
+      const prefix = elInput.value.trim() ? elInput.value.trim() + "\n" : "";
+      elInput.value = `${prefix}${line}`;
+      recompute(shouldFit);
+      setStatus(statusMsg, 5000, true);
+    }
+
+    function removePointAt(idx) {
+      const target = state.points[idx];
+      if (!target) return;
+      state.lastInputSnapshot = elInput.value;
+      const lines = elInput.value.split(/\r?\n/);
+      lines.splice(target.lineIndex, 1);
+      elInput.value = lines.filter((l) => l.trim() !== "").join("\n");
+      const name = target.label ? `P${idx + 1} (${target.label})` : `P${idx + 1}`;
+      recompute(false);
+      setStatus(`Removed ${name}`, 5000, true);
+    }
+
+    // --- Rendering ---
+    function renderTiles() {
+      const w = elMap.clientWidth;
+      const h = elMap.clientHeight;
+      if (!w || !h) return;
+
+      const z = state.zoom;
+      const tz = clamp(Math.round(z), 2, 18);
+      const n = 2 ** tz;
+      const tilePx = TILE_SIZE * 2 ** (z - tz);
+      const cx = lngToTileX(state.center.lng, z) * TILE_SIZE;
+      const cy = latToTileY(state.center.lat, z) * TILE_SIZE;
+
+      const minTx = Math.floor((cx - w / 2) / tilePx) - 1;
+      const maxTx = Math.floor((cx + w / 2) / tilePx) + 1;
+      const minTy = Math.max(0, Math.floor((cy - h / 2) / tilePx) - 1);
+      const maxTy = Math.min(n - 1, Math.floor((cy + h / 2) / tilePx) + 1);
+
+      const visibleKeys = new Set();
+      const sizeStr = `${Math.ceil(tilePx) + 1}px`;
+
+      for (let tx = minTx; tx <= maxTx; tx++) {
+        for (let ty = minTy; ty <= maxTy; ty++) {
+          const wrappedX = ((tx % n) + n) % n;
+          const key = `${tz}/${tx}/${ty}`;
+          visibleKeys.add(key);
+
+          let img = state.tiles.get(key);
+          if (!img) {
+            img = document.createElement("img");
+            img.src = TILE_URL(tz, wrappedX, ty);
+            img.draggable = false;
+            elTiles.appendChild(img);
+            state.tiles.set(key, img);
+          }
+          const left = tx * tilePx - cx + w / 2;
+          const top = ty * tilePx - cy + h / 2;
+          img.style.width = sizeStr;
+          img.style.height = sizeStr;
+          img.style.transform = `translate3d(${Math.floor(left)}px, ${Math.floor(top)}px, 0)`;
+        }
+      }
+
+      for (const [key, img] of state.tiles.entries()) {
+        if (!visibleKeys.has(key)) {
+          img.remove();
+          state.tiles.delete(key);
+        }
+      }
+    }
+
+    function renderOverlay() {
+      const parts = [];
+      const showCentroid = state.centroid && (state.mode === "both" || state.mode === "centroid");
+      const showMinimax = state.minimax && (state.mode === "both" || state.mode === "minimax");
+
+      if (showMinimax && state.minimax.radiusKm > 0) {
+        const mPx = latLngToPx(state.minimax.lat, state.minimax.lng);
+        const metersPerPx = (156543.03392 * Math.cos(toRad(state.minimax.lat))) / 2 ** state.zoom;
+        const rPx = (state.minimax.radiusKm * 1000) / metersPerPx;
+        parts.push(
+          `<circle cx="${mPx.x}" cy="${mPx.y}" r="${rPx}" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,4" />`
+        );
+      }
+
+      const drawLines = (target, color, showLabels) => {
+        const tPx = latLngToPx(target.lat, target.lng);
+        for (const p of state.points) {
+          const pPx = latLngToPx(p.lat, p.lng);
+          parts.push(
+            `<line x1="${pPx.x}" y1="${pPx.y}" x2="${tPx.x}" y2="${tPx.y}" stroke="${color}" stroke-width="1.5" stroke-opacity="0.7" stroke-dasharray="4,3" />`
+          );
+          if (showLabels) {
+            const mx = (pPx.x + tPx.x) / 2;
+            const my = (pPx.y + tPx.y) / 2;
+            const label = `${haversineKm(p, target).toFixed(1)} km`;
+            parts.push(
+              `<rect x="${mx - 22}" y="${my - 8}" width="44" height="15" rx="3" fill="rgba(255,255,255,0.88)" stroke="${color}" stroke-width="0.8" />`,
+              `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">${label}</text>`
+            );
+          }
+        }
+      };
+
+      if (showCentroid) drawLines(state.centroid, "#ef4444", state.mode === "centroid");
+      if (showMinimax) drawLines(state.minimax, "#10b981", state.mode === "minimax");
+
+      // Input point markers
+      state.points.forEach((p, i) => {
+        const { x, y } = latLngToPx(p.lat, p.lng);
+        const isHovered = i === state.hoveredPointIndex;
+        const isSelected = i === state.selectedPointIndex;
+        if (isSelected) {
+          parts.push(`<circle cx="${x}" cy="${y}" r="16" fill="rgba(37,99,235,0.22)" stroke="#1d4ed8" stroke-width="2" />`);
+        } else if (isHovered) {
+          parts.push(`<circle cx="${x}" cy="${y}" r="15" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.2" />`);
+        }
+        parts.push(
+          `<circle cx="${x}" cy="${y}" r="${isHovered || isSelected ? 11 : 10}" fill="${isSelected ? "#1d4ed8" : "#2563eb"}" stroke="#ffffff" stroke-width="2" />`,
+          `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${i + 1}</text>`
+        );
+        if (p.label) {
+          const shortLbl = p.label.length > 22 ? p.label.slice(0, 21) + "…" : p.label;
+          parts.push(
+            `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e3a8a" paint-order="stroke" stroke="#ffffff" stroke-width="3">${esc(shortLbl)}</text>`
+          );
+        }
+      });
+
+      if (showCentroid) {
+        const { x, y } = latLngToPx(state.centroid.lat, state.centroid.lng);
+        parts.push(
+          `<circle cx="${x}" cy="${y}" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2" />`,
+          `<text x="${x}" y="${y - 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c" paint-order="stroke" stroke="#fff" stroke-width="3">Average</text>`
+        );
+      }
+      if (showMinimax) {
+        const { x, y } = latLngToPx(state.minimax.lat, state.minimax.lng);
+        parts.push(
+          `<rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" transform="rotate(45 ${x} ${y})" fill="#10b981" stroke="#ffffff" stroke-width="2" />`,
+          `<text x="${x}" y="${y + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="#047857" paint-order="stroke" stroke="#fff" stroke-width="3">Fairest</text>`
+        );
+      }
+
+      if (state.pubs.length) {
+        const activePub = state.pubs[state.selectedPubIndex];
+        if (state.pubAnchor && activePub) {
+          const aPx = latLngToPx(state.pubAnchor.lat, state.pubAnchor.lng);
+          const pPx = latLngToPx(activePub.lat, activePub.lng);
+          parts.push(
+            `<line x1="${aPx.x}" y1="${aPx.y}" x2="${pPx.x}" y2="${pPx.y}" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2" />`
+          );
+        }
+
+        state.pubs.forEach((p, idx) => {
+          if (idx === state.selectedPubIndex) return;
+          const { x, y } = latLngToPx(p.lat, p.lng);
+          parts.push(
+            `<circle cx="${x}" cy="${y}" r="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />`
+          );
+        });
+
+        if (activePub) {
+          const { x, y } = latLngToPx(activePub.lat, activePub.lng);
+          parts.push(
+            `<circle cx="${x}" cy="${y}" r="10" fill="#d97706" stroke="#ffffff" stroke-width="2" />`,
+            `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">P</text>`,
+            `<text x="${x}" y="${y - 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${esc(activePub.name)}</text>`
+          );
+        }
+      }
+
+      elOverlay.innerHTML = parts.join("");
+    }
+
+    function renderMap() {
+      renderTiles();
+      renderOverlay();
+      updatePinPopoverPosition();
+    }
+
+    // --- Hit testing for points & pub markers ---
+    function findHitPointIndex(mapX, mapY, radiusPx) {
+      let bestIdx = -1;
+      let bestDist = radiusPx;
+      for (let i = state.points.length - 1; i >= 0; i--) {
+        const pPx = latLngToPx(state.points[i].lat, state.points[i].lng);
+        const d = Math.hypot(mapX - pPx.x, mapY - pPx.y);
+        if (d <= bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function findHitPubIndex(mapX, mapY, radiusPx) {
+      let bestIdx = -1;
+      let bestDist = radiusPx;
+      for (let i = state.pubs.length - 1; i >= 0; i--) {
+        const pPx = latLngToPx(state.pubs[i].lat, state.pubs[i].lng);
+        const d = Math.hypot(mapX - pPx.x, mapY - pPx.y);
+        if (d <= bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    // --- Unified Mouse + Touch Pan, Pinch-to-Zoom, Long-Press Add & Pin Popover ---
+    const pointers = new Map();
+    let gesture = null;
+    let longPressTimer = null;
+    let longPressRingTimer = null;
+
+    function cancelLongPress() {
+      clearTimeout(longPressTimer);
+      clearTimeout(longPressRingTimer);
+      longPressTimer = null;
+      longPressRingTimer = null;
+      elLongpressRing.classList.add("hidden");
+    }
+
+    function startSingleDrag(pt, hadOpenOverlay = false) {
+      gesture = {
+        type: "drag",
+        startX: pt.x,
+        startY: pt.y,
+        startCx: lngToTileX(state.center.lng, state.zoom) * TILE_SIZE,
+        startCy: latToTileY(state.center.lat, state.zoom) * TILE_SIZE,
+        moved: false,
+        wasPinch: gesture?.wasPinch || false,
+        longPressed: false,
+        hadOpenOverlay,
+      };
+    }
+
+    function startPinch() {
+      cancelLongPress();
+      const [p1, p2] = Array.from(pointers.values());
+      const rect = elMap.getBoundingClientRect();
+      const midX = (p1.x + p2.x) / 2 - rect.left;
+      const midY = (p1.y + p2.y) / 2 - rect.top;
+      gesture = {
+        type: "pinch",
+        initDist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+        initZoom: state.zoom,
+        anchorLatLng: pxToLatLng(midX, midY),
+        moved: true,
+        wasPinch: true,
+        longPressed: false,
+        hadOpenOverlay: false,
+      };
+    }
+
+    elMap.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".map-controls, .pin-popover, .map-toast")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
+      const hadSearchOpen = !elSearchResults.classList.contains("hidden");
+      const hadPopoverOpen = state.selectedPointIndex !== -1;
+      hideSearchResults();
+
+      try { elMap.setPointerCapture(e.pointerId); } catch {}
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      elMap.classList.add("dragging");
+
+      if (pointers.size === 1) {
+        gesture = null;
+        startSingleDrag({ x: e.clientX, y: e.clientY }, hadSearchOpen || hadPopoverOpen);
+
+        // On touch, long-press empty map to drop a pin cleanly without accidental taps
+        if (e.pointerType === "touch") {
+          const rect = elMap.getBoundingClientRect();
+          const downX = e.clientX - rect.left;
+          const downY = e.clientY - rect.top;
+          const overMarker =
+            findHitPointIndex(downX, downY, 24) !== -1 ||
+            findHitPubIndex(downX, downY, 22) !== -1;
+
+          if (!overMarker) {
+            longPressRingTimer = setTimeout(() => {
+              if (!gesture || gesture.moved || pointers.size !== 1) return;
+              elLongpressRing.style.left = `${Math.round(downX)}px`;
+              elLongpressRing.style.top = `${Math.round(downY)}px`;
+              elLongpressRing.classList.remove("hidden");
+            }, 130);
+
+            longPressTimer = setTimeout(() => {
+              if (!gesture || gesture.moved || pointers.size !== 1) return;
+              gesture.longPressed = true;
+              cancelLongPress();
+              try { navigator.vibrate?.(20); } catch {}
+              const pt = pxToLatLng(downX, downY);
+              appendPoint(pt, "", `Added P${state.points.length + 1}`);
+            }, 460);
+          }
+        }
+      } else if (pointers.size === 2) {
+        startPinch();
+      }
+    });
+
+    elMap.addEventListener("pointermove", (e) => {
+      // Hover feedback on desktop when not dragging
+      if (!pointers.has(e.pointerId)) {
+        if (e.pointerType === "mouse" && pointers.size === 0) {
+          const rect = elMap.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          const hitPt = findHitPointIndex(mx, my, 16);
+          const hitPub = hitPt === -1 ? findHitPubIndex(mx, my, 14) : -1;
+          elMap.classList.toggle("over-marker", hitPt !== -1 || hitPub !== -1);
+          if (hitPt !== state.hoveredPointIndex) {
+            state.hoveredPointIndex = hitPt;
+            renderOverlay();
+          }
+        }
+        return;
+      }
+
+      if (!gesture) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (gesture.type === "pinch" && pointers.size >= 2) {
+        cancelLongPress();
+        const [p1, p2] = Array.from(pointers.values());
+        const rect = elMap.getBoundingClientRect();
+        const midX = (p1.x + p2.x) / 2 - rect.left;
+        const midY = (p1.y + p2.y) / 2 - rect.top;
+        const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+
+        state.zoom = clamp(gesture.initZoom + Math.log2(dist / gesture.initDist), 2, 18);
+        const w = elMap.clientWidth;
+        const h = elMap.clientHeight;
+        const anchorWorldX = lngToTileX(gesture.anchorLatLng.lng, state.zoom) * TILE_SIZE;
+        const anchorWorldY = latToTileY(gesture.anchorLatLng.lat, state.zoom) * TILE_SIZE;
+        const newCx = anchorWorldX - (midX - w / 2);
+        const newCy = anchorWorldY - (midY - h / 2);
+        state.center = {
+          lat: clamp(tileYToLat(newCy / TILE_SIZE, state.zoom), -85, 85),
+          lng: tileXToLng(newCx / TILE_SIZE, state.zoom),
+        };
+        renderMap();
+        return;
+      }
+
+      if (gesture.type === "drag" && pointers.size === 1) {
+        const dx = e.clientX - gesture.startX;
+        const dy = e.clientY - gesture.startY;
+        if (Math.hypot(dx, dy) > 7) {
+          gesture.moved = true;
+          cancelLongPress();
+        }
+        if (!gesture.moved) return;
+
+        state.center = {
+          lat: clamp(tileYToLat((gesture.startCy - dy) / TILE_SIZE, state.zoom), -85, 85),
+          lng: tileXToLng((gesture.startCx - dx) / TILE_SIZE, state.zoom),
+        };
+        renderMap();
+      }
+    });
+
+    elMap.addEventListener("pointerleave", () => {
+      if (state.hoveredPointIndex !== -1) {
+        state.hoveredPointIndex = -1;
+        elMap.classList.remove("over-marker");
+        renderOverlay();
+      }
+    });
+
+    function onPointerEnd(e) {
+      if (!pointers.has(e.pointerId)) return;
+      cancelLongPress();
+      pointers.delete(e.pointerId);
+
+      if (pointers.size === 1) {
+        const remaining = Array.from(pointers.values())[0];
+        startSingleDrag(remaining, false);
+        return;
+      }
+
+      if (pointers.size === 0) {
+        elMap.classList.remove("dragging");
+        const completed = gesture;
+        gesture = null;
+
+        const wasTap =
+          completed &&
+          !completed.moved &&
+          !completed.wasPinch &&
+          !completed.longPressed &&
+          e.type === "pointerup";
+        if (!wasTap) return;
+
+        const rect = elMap.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        const hitRadius = e.pointerType === "touch" ? 24 : 16;
+        const hitIdx = findHitPointIndex(clickX, clickY, hitRadius);
+
+        if (hitIdx !== -1) {
+          const now = Date.now();
+          const isDouble =
+            state.lastMarkerTap &&
+            state.lastMarkerTap.index === hitIdx &&
+            now - state.lastMarkerTap.time < 420;
+
+          if (isDouble) {
+            state.lastMarkerTap = null;
+            removePointAt(hitIdx);
+          } else {
+            state.lastMarkerTap = { index: hitIdx, time: now };
+            openPinPopover(hitIdx);
+          }
+          return;
+        }
+
+        const hitPubIdx = findHitPubIndex(clickX, clickY, e.pointerType === "touch" ? 22 : 14);
+        if (hitPubIdx !== -1) {
+          closePinPopover();
+          selectPub(hitPubIdx, false);
+          setStatus(`Selected ${state.pubs[hitPubIdx].name}`, 2500);
+          return;
+        }
+
+        // Empty map click/tap
+        state.lastMarkerTap = null;
+        if (completed.hadOpenOverlay) {
+          closePinPopover();
+          return;
+        }
+
+        if (e.pointerType === "touch") {
+          const now = Date.now();
+          const isDoubleTap =
+            state.lastEmptyTap &&
+            now - state.lastEmptyTap.time < 320 &&
+            Math.hypot(clickX - state.lastEmptyTap.x, clickY - state.lastEmptyTap.y) < 32;
+
+          if (isDoubleTap) {
+            state.lastEmptyTap = null;
+            changeZoom(1, { x: clickX, y: clickY });
+          } else {
+            state.lastEmptyTap = { x: clickX, y: clickY, time: now };
+            if (state.points.length < 2) {
+              setStatus("Long-press the map to drop a pin.", 2200);
+            }
+          }
+          return;
+        }
+
+        const pt = pxToLatLng(clickX, clickY);
+        appendPoint(pt, "", `Added P${state.points.length + 1}`);
+      }
+    }
+
+    elMap.addEventListener("pointerup", onPointerEnd);
+    elMap.addEventListener("pointercancel", onPointerEnd);
+
+    function changeZoom(delta, anchorPx = null) {
+      const nextZoom = clamp(Math.round(state.zoom + delta), 2, 18);
+      if (nextZoom === state.zoom) return;
+
+      if (anchorPx) {
+        const before = pxToLatLng(anchorPx.x, anchorPx.y);
+        state.zoom = nextZoom;
+        const afterPx = latLngToPx(before.lat, before.lng);
+        const cx = lngToTileX(state.center.lng, state.zoom) * TILE_SIZE + (afterPx.x - anchorPx.x);
+        const cy = latToTileY(state.center.lat, state.zoom) * TILE_SIZE + (afterPx.y - anchorPx.y);
+        state.center = {
+          lat: clamp(tileYToLat(cy / TILE_SIZE, state.zoom), -85, 85),
+          lng: tileXToLng(cx / TILE_SIZE, state.zoom),
+        };
+      } else {
+        state.zoom = nextZoom;
+      }
+      renderMap();
+    }
+
+    elMap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = elMap.getBoundingClientRect();
+      changeZoom(e.deltaY < 0 ? 1 : -1, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+    }, { passive: false });
+
+    document.getElementById("zoom-in").addEventListener("click", () => changeZoom(1));
+    document.getElementById("zoom-out").addEventListener("click", () => changeZoom(-1));
+    document.getElementById("btn-expand-map").addEventListener("click", () => {
+      document.body.classList.toggle("map-expanded");
+      setTimeout(renderMap, 220);
+    });
+
+    window.addEventListener("resize", renderMap);
+
+    // --- Search bindings ---
+    elBtnSearch.addEventListener("click", handleSearchSubmit);
+    elSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSearchSubmit();
+      } else if (e.key === "Escape") {
+        hideSearchResults();
+      }
+    });
+
+    elSearchResults.addEventListener("click", (e) => {
+      const item = e.target.closest(".search-result-item[data-idx]");
+      if (!item || !elSearchResults._results) return;
+      const chosen = elSearchResults._results[parseInt(item.dataset.idx, 10)];
+      if (chosen) {
+        appendPoint(chosen, chosen.label, `Added ${chosen.label}`, true);
+        elSearchInput.value = "";
+      }
+      hideSearchResults();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) hideSearchResults();
+    });
+
+    // --- GPS ("Use My Location") ---
+    document.getElementById("btn-gps").addEventListener("click", (e) => {
+      if (!navigator.geolocation) {
+        setStatus("Geolocation is not supported in this browser.");
+        return;
+      }
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      setStatus("Getting GPS fix...", 12000);
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          btn.disabled = false;
+          const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const acc = Math.round(pos.coords.accuracy);
+          appendPoint(pt, "My location", `Added your location (±${acc} m)`, true);
+        },
+        (err) => {
+          btn.disabled = false;
+          const msg =
+            err.code === 1
+              ? "Location permission denied (requires HTTPS)."
+              : err.code === 3
+              ? "GPS timed out. Try again."
+              : "Could not determine location.";
+          setStatus(msg, 4500);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    });
+
+    // --- Shareable Link & Clear ---
+    document.getElementById("btn-share").addEventListener("click", async () => {
+      if (!state.points.length) {
+        setStatus("Add at least one point before sharing.");
+        return;
+      }
+      const encoded = state.points
+        .map((p) => {
+          const base = `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
+          return p.label ? `${base}|${encodeURIComponent(p.label)}` : base;
+        })
+        .join(";");
+      const shareUrl = `${location.origin}${location.pathname}#pts=${encoded}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Midpoint Visualizer", url: shareUrl });
+          return;
+        } catch {}
+      }
+      copyText(shareUrl, "share link");
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (!elInput.value.trim()) return;
+      state.lastInputSnapshot = elInput.value;
+      elInput.value = "";
+      recompute(false);
+      setStatus("Cleared all points.", 5000, true);
+    });
+
+    // --- Status & Undo ---
+    let statusTimer = null;
+    function setStatus(msg, duration = 3000, showUndo = false) {
+      elStatus.textContent = msg;
+      elBtnUndo.classList.toggle("hidden", !showUndo);
+      elMapToast.classList.toggle("hidden", !msg);
+      clearTimeout(statusTimer);
+      if (!msg) return;
+      statusTimer = setTimeout(() => {
+        if (elStatus.textContent === msg) {
+          elStatus.textContent = "";
+          elBtnUndo.classList.add("hidden");
+          elMapToast.classList.add("hidden");
+        }
+      }, duration);
+    }
+
+    elBtnUndo.addEventListener("click", () => {
+      if (state.lastInputSnapshot === null) return;
+      elInput.value = state.lastInputSnapshot;
+      state.lastInputSnapshot = null;
+      recompute(false);
+      setStatus("Undid last change.");
+    });
+
+    // --- UI bindings & localStorage ---
+    elInput.addEventListener("input", () => recompute(false));
+    elBtnFit.addEventListener("click", () => {
+      if (state.points.length) {
+        fitBounds();
+        renderMap();
+      }
+    });
+
+    elPopoverRemove.addEventListener("click", () => {
+      if (state.selectedPointIndex !== -1) {
+        removePointAt(state.selectedPointIndex);
+      }
+    });
+    elPopoverClose.addEventListener("click", closePinPopover);
+
+    elDistBody.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("button[data-del-idx]");
+      if (delBtn) {
+        removePointAt(parseInt(delBtn.dataset.delIdx, 10));
+        return;
+      }
+      const row = e.target.closest("tr[data-pt-idx]");
+      if (!row) return;
+      const idx = parseInt(row.dataset.ptIdx, 10);
+      const pt = state.points[idx];
+      if (!pt) return;
+      focusOnCoord(pt, 13);
+      openPinPopover(idx);
+    });
+
+    document.getElementById("mode-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-mode]");
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll("#mode-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+      renderOverlay();
+    });
+
+    const copyText = (text, label) => {
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        ta.remove();
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      setStatus(`Copied ${label}`);
+    };
+    elCopyCentroid.addEventListener("click", () => {
+      if (state.centroid) copyText(fmtCoord(state.centroid), "Average Center");
+    });
+    elCopyMinimax.addEventListener("click", () => {
+      if (state.minimax) copyText(fmtCoord(state.minimax), "Fairest Center");
+    });
+    document.getElementById("copy-pub").addEventListener("click", () => {
+      const pub = state.pubs[state.selectedPubIndex];
+      if (pub) copyText(fmtCoord(pub), pub.name);
+    });
+
+    elPubCentroid.addEventListener("click", () => findClosestPub(state.centroid, "Average Center"));
+    elPubMinimax.addEventListener("click", () => findClosestPub(state.minimax, "Fairest Center"));
+    document.getElementById("close-pub").addEventListener("click", clearPubs);
+
+    elPubList.addEventListener("click", (e) => {
+      const item = e.target.closest(".pub-item[data-idx]");
+      if (!item) return;
+      selectPub(parseInt(item.dataset.idx, 10), true);
+    });
+
+    function saveCoords(val) {
+      try { localStorage.setItem(STORAGE_KEY, val); } catch {}
+    }
+
+    function loadInitialCoords() {
+      const hashMatch = location.hash.match(/pts=([^&]+)/);
+      if (hashMatch) {
+        const lines = hashMatch[1]
+          .split(";")
+          .map((entry) => {
+            const [coords, lbl] = entry.split("|");
+            if (!coords) return "";
+            const formatted = coords.replace(",", ", ");
+            return lbl ? `${formatted} | ${decodeURIComponent(lbl)}` : formatted;
+          })
+          .filter(Boolean);
+        if (lines.length) return lines.join("\n");
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) return saved;
+      } catch {}
+      return "";
+    }
+
+    // --- Init ---
+    function init() {
+      elInput.value = loadInitialCoords();
+      recompute(Boolean(elInput.value.trim()));
+      requestAnimationFrame(() => renderMap());
+    }
+
+    if (document.readyState === "complete") {
+      init();
+    } else {
+      window.addEventListener("load", init, { once: true });
+    }
+  </script>
+</body>
+</html>
