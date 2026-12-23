@@ -3,19 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#b45309" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Midpoint Visualizer</title>
+  <title>Find Us a Pub</title>
   <style>
+    :root {
+      --brand: #d97706;
+      --brand-dark: #b45309;
+      --brand-soft: #fffbeb;
+      --brand-border: #fcd34d;
+      --crew: #2563eb;
+      --average: #e11d48;
+      --fairest: #059669;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
       width: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
       font-size: 13px;
-      color: #1e293b;
-      background: #f8fafc;
+      color: var(--ink);
+      background: var(--bg);
       overflow: hidden;
     }
 
@@ -25,27 +41,228 @@
       height: 100dvh;
     }
 
+    /* --- Sidebar Wizard Shell --- */
     .sidebar {
-      width: 355px;
+      width: 375px;
       flex-shrink: 0;
-      border-right: 1px solid #e2e8f0;
-      background: #ffffff;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      gap: 10px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      height: 100%;
+      overflow: hidden;
     }
 
-    h1 {
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .brand-header {
+      padding: 13px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      flex-shrink: 0;
     }
-    .hint { font-size: 11px; color: #64748b; }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #78350f;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+    }
+
+    .crew-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* 3-Step Wizard Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink-subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active {
+      background: #fef3c7;
+      border-color: var(--brand);
+      color: #78350f;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .step-btn.done {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--ink);
+    }
+
+    .step-btn.done .step-num {
+      background: var(--fairest);
+      color: #ffffff;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Scrollable step content area */
+    .wizard-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .step-lead {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    /* Sticky bottom footer for step primary CTA */
+    .wizard-footer {
+      flex-shrink: 0;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn-link {
+      font-family: inherit;
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    button:hover, .btn-link:hover { background: #e2e8f0; }
+    button:active { transform: translateY(0.5px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+    button.cta-primary {
+      flex: 1;
+      min-height: 42px;
+      background: var(--brand);
+      border-color: var(--brand-dark);
+      color: #ffffff;
+      font-size: 13.5px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+    }
+    button.cta-primary:hover:not(:disabled) { background: var(--brand-dark); }
+
+    button.cta-secondary {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 7px 13px;
+      background: #ffffff;
+    }
+
+    button.btn-accent {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    button.btn-accent:hover:not(:disabled) { background: #1d4ed8; }
+
+    button.danger-subtle {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    button.danger-subtle:hover:not(:disabled) { background: #fee2e2; }
 
     /* Search box */
     .search-wrap { position: relative; }
@@ -53,16 +270,16 @@
     .search-row input {
       flex: 1;
       min-width: 0;
-      height: 36px;
-      padding: 0 10px;
+      height: 38px;
+      padding: 0 11px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 13px;
-      color: #0f172a;
-      background: #fff;
+      color: var(--ink);
+      background: #ffffff;
     }
-    .search-row input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
-    .search-row button { flex: 0 0 auto; padding: 0 12px; }
+    .search-row input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+    .search-row button { flex: 0 0 auto; padding: 0 14px; }
 
     .search-results {
       position: absolute;
@@ -71,280 +288,458 @@
       right: 0;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
       z-index: 30;
       max-height: 220px;
       overflow-y: auto;
     }
     .search-result-item {
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-bottom: 1px solid #f1f5f9;
       cursor: pointer;
     }
     .search-result-item:last-child { border-bottom: none; }
-    .search-result-item:hover { background: #eff6ff; }
-    .search-result-title { font-weight: 600; font-size: 12px; color: #0f172a; }
-    .search-result-sub { font-size: 11px; color: #64748b; margin-top: 1px; }
+    .search-result-item:hover { background: var(--brand-soft); }
+    .search-result-title { font-weight: 700; font-size: 12.5px; color: var(--ink); }
+    .search-result-sub { font-size: 11px; color: var(--ink-subtle); margin-top: 2px; }
 
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    button {
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .quick-actions button {
       flex: 1;
       min-height: 34px;
-      padding: 6px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #f8fafc;
-      color: #0f172a;
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
     }
-    button:hover { background: #e2e8f0; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
-    button.primary:hover { background: #1d4ed8; }
-    button.danger-subtle { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
-    button.danger-subtle:hover { background: #fee2e2; }
 
-    .mode-tabs {
+    /* Crew List (Step 1) */
+    .empty-card {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 16px 14px;
+      text-align: center;
+      color: var(--ink-muted);
+      background: #f8fafc;
+      line-height: 1.55;
+      font-size: 12.5px;
+    }
+    .empty-card strong { color: var(--ink); }
+
+    .crew-list {
       display: flex;
-      background: #f1f5f9;
-      padding: 3px;
-      border-radius: 6px;
-      gap: 3px;
+      flex-direction: column;
+      gap: 7px;
     }
-    .mode-tabs button {
-      min-height: 30px;
-      border: none;
-      background: transparent;
-      padding: 4px 6px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .mode-tabs button.active {
+
+    .crew-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       background: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: border-color 0.12s ease, background 0.12s ease;
     }
-
-    .card {
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 9px 10px;
-      background: #f8fafc;
-    }
-    .card.pub-card {
-      border-color: #fcd34d;
-      background: #fffbeb;
-    }
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-      gap: 6px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .card-sub {
-      font-size: 11px;
-      color: #64748b;
-      margin-bottom: 5px;
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .dot.centroid { background: #ef4444; }
-    .dot.minimax { background: #10b981; border-radius: 2px; transform: rotate(45deg); }
-    .dot.pub { background: #d97706; }
-
-    .coord-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      color: #334155;
-      margin-bottom: 7px;
-      user-select: all;
-    }
-    .pub-name { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 2px; }
-    .pub-meta { font-size: 11.5px; color: #78350f; margin-bottom: 7px; }
-
-    .card-actions { display: flex; gap: 5px; }
-    .card-actions a, .card-actions button {
-      flex: 1;
-      min-height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      padding: 4px 6px;
-      font-size: 11px;
-      border-radius: 5px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-weight: 600;
-    }
-    .card-actions a:hover, .card-actions button:hover { background: #f1f5f9; }
-    .card-actions a.disabled { opacity: 0.45; pointer-events: none; }
-    .card-actions button.pub-btn {
-      border-color: #f59e0b;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .card-actions button.pub-btn:hover { background: #fde68a; }
-
-    .close-btn {
-      flex: 0 0 auto;
-      min-height: 22px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      color: #92400e;
-      font-size: 15px;
-      line-height: 1;
-    }
-    .close-btn:hover { background: #fde68a; }
-
-    .pub-list {
-      margin-top: 7px;
-      padding-top: 6px;
-      border-top: 1px solid #fde68a;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .pub-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 6px;
-      border-radius: 4px;
-      font-size: 11.5px;
-      cursor: pointer;
-      color: #78350f;
-    }
-    .pub-item:hover { background: #fef3c7; }
-    .pub-item.selected { background: #fde68a; font-weight: 700; color: #451a03; }
-    .pub-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 215px; }
-
-    .empty-state {
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 14px 12px;
-      text-align: center;
-      color: #475569;
-      font-size: 12px;
-      line-height: 1.5;
-      background: #f8fafc;
-    }
-    .progress-hint {
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 8px 10px;
+    .crew-item.selected {
+      border-color: var(--crew);
       background: #eff6ff;
-      color: #1e40af;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-align: center;
-    }
-    .midpoints-section {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .table-note {
-      font-size: 10.5px;
-      color: #64748b;
-      margin-top: 4px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    th, td { padding: 5px 3px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: middle; }
-    th:first-child, td:first-child { text-align: left; font-weight: 600; }
-    th { color: #64748b; font-size: 10px; text-transform: uppercase; }
-    tbody tr.pt-row { cursor: pointer; transition: background 0.12s ease; }
-    tbody tr.pt-row:hover { background: #f8fafc; }
-    tbody tr.pt-row.active-row { background: #eff6ff; }
-    .col-pub { color: #b45309; font-weight: 600; }
-    .pt-cell {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 125px;
-    }
-    .pt-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
+    .crew-num-btn {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
       border-radius: 50%;
-      background: #2563eb;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      flex-shrink: 0;
+      border: none;
+      background: var(--crew);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
     }
-    .pt-label {
+    .crew-num-btn:hover { background: #1d4ed8; }
+
+    .crew-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .crew-name-input {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+    }
+    .crew-name-input:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .crew-name-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+    }
+
+    .crew-sub {
+      padding: 0 6px;
+      font-size: 10.5px;
+      color: var(--ink-subtle);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-weight: 500;
-      color: #334155;
-      font-size: 11px;
     }
+
     .del-pt-btn {
       flex: 0 0 auto;
-      min-height: 30px;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
       padding: 0;
       border: none;
       background: transparent;
       color: #94a3b8;
-      font-size: 16px;
-      line-height: 1;
-      border-radius: 6px;
+      font-size: 18px;
+      border-radius: 8px;
     }
     .del-pt-btn:hover { background: #fee2e2; color: #b91c1c; }
 
-    details.raw-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 6px 8px;
-      background: #f8fafc;
-    }
-    details.raw-box summary {
-      font-size: 11.5px;
+    .progress-nudge {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
       font-weight: 600;
-      color: #475569;
+      text-align: center;
+    }
+
+    /* Step 2: Midpoint Selection Cards */
+    .outlier-callout {
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 12px;
+      line-height: 1.48;
+    }
+    .outlier-callout strong { color: #7c2d12; }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
       cursor: pointer;
-      user-select: none;
     }
-    textarea {
+    .choice-card:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .choice-card.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+    }
+
+    .choice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       width: 100%;
-      min-height: 82px;
-      margin-top: 7px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      padding: 7px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      resize: vertical;
-      line-height: 1.45;
-      background: #fff;
     }
-    textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+    .choice-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .choice-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .choice-card.selected .choice-badge {
+      background: #fde68a;
+      color: #78350f;
+    }
+    .choice-desc {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot.average { background: var(--average); }
+    .dot.fairest { background: var(--fairest); border-radius: 2px; transform: rotate(45deg); }
+    .dot.pub { background: var(--brand); }
+
+    /* Trip Distance List (Step 2 & Step 3) */
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .trip-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .trip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .trip-row:last-child { border-bottom: none; }
+    .trip-row:hover { background: #f8fafc; }
+
+    .trip-person {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .trip-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--crew);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .trip-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .trip-dist {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .trip-dist.pub-accent { color: #b45309; }
+
+    .footnote {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      line-height: 1.4;
+    }
+
+    /* Step 3: Pub Reveal */
+    .scouting-card {
+      border: 1px solid var(--brand-border);
+      background: var(--brand-soft);
+      border-radius: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #92400e;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #fde68a;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pub-winner-card {
+      border: 1.5px solid var(--brand);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.12);
+    }
+
+    .pub-winner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pub-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+      background: #fde68a;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .pub-winner-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.25;
+    }
+    .pub-winner-meta {
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.4;
+    }
+
+    .pub-winner-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .pub-winner-actions a, .pub-winner-actions button {
+      flex: 1;
+      min-height: 34px;
+      font-size: 12px;
+    }
+    .pub-winner-actions a.maps-cta {
+      background: #ffffff;
+      border-color: var(--brand);
+      color: #92400e;
+    }
+    .pub-winner-actions a.maps-cta:hover { background: #fef3c7; }
+
+    .widened-note {
+      font-size: 11.5px;
+      color: #92400e;
+      background: #fef3c7;
+      border-radius: 8px;
+      padding: 7px 10px;
+      line-height: 1.4;
+    }
+
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pub-item:hover { border-color: var(--brand-border); background: var(--brand-soft); }
+    .pub-item.selected {
+      border-color: var(--brand);
+      background: #fef3c7;
+      font-weight: 700;
+    }
+    .pub-item-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .pub-item-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pub-item-addr {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pub-item-dist {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400e;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mid-switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .mid-switch-bar button {
+      min-height: 28px;
+      padding: 3px 9px;
+      font-size: 11px;
+      background: #ffffff;
+    }
 
     .hidden { display: none !important; }
 
+    /* --- Interactive Map Area --- */
     .map-wrap {
       flex: 1;
       position: relative;
@@ -356,6 +751,7 @@
     }
     .map-wrap.dragging { cursor: grabbing; }
     .map-wrap.over-marker { cursor: pointer; }
+
     #tiles, #overlay {
       position: absolute;
       inset: 0;
@@ -370,6 +766,25 @@
     }
     #overlay { pointer-events: none; }
 
+    /* Floating map mode pill (top-left) */
+    .map-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: calc(100% - 66px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      z-index: 10;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
     .map-controls {
       position: absolute;
       top: 10px;
@@ -381,15 +796,17 @@
     }
     .map-controls button {
       flex: 0 0 auto;
-      width: 36px;
-      height: 36px;
-      min-height: 36px;
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
       padding: 0;
-      background: #fff;
-      box-shadow: 0 1px 5px rgba(0,0,0,0.25);
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
       font-size: 16px;
       line-height: 1;
+      border-radius: 9px;
     }
+    #btn-fit-map { font-size: 13px; }
     #btn-expand-map { display: none; font-size: 14px; }
 
     .attribution {
@@ -398,7 +815,7 @@
       right: 6px;
       background: rgba(255, 255, 255, 0.88);
       padding: 2px 6px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 10px;
       color: #475569;
       z-index: 10;
@@ -414,13 +831,13 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
       font-size: 12px;
-      font-weight: 500;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
       z-index: 20;
       backdrop-filter: blur(4px);
     }
@@ -435,23 +852,22 @@
       padding: 2px 10px;
       font-size: 11px;
       border-radius: 999px;
-      border: 1px solid #60a5fa;
-      background: #2563eb;
+      border: 1px solid #fbbf24;
+      background: var(--brand);
       color: #ffffff;
     }
-    .undo-link:hover { background: #1d4ed8; }
+    .undo-link:hover { background: var(--brand-dark); }
 
     /* On-map pin popover */
     .pin-popover {
       position: absolute;
       z-index: 25;
-      min-width: 175px;
-      max-width: 240px;
+      width: 215px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
       transform: translate(-50%, calc(-100% - 16px));
       pointer-events: auto;
     }
@@ -460,214 +876,316 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 2px;
+      margin-bottom: 6px;
     }
-    .pin-popover-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #0f172a;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .pin-popover-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--crew);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
     .pin-popover-close {
       flex: 0 0 auto;
-      min-height: 22px;
-      width: 22px;
-      height: 22px;
+      min-height: 24px;
+      width: 24px;
+      height: 24px;
       padding: 0;
       border: none;
       background: transparent;
       color: #64748b;
-      font-size: 15px;
-      line-height: 1;
-      border-radius: 4px;
+      font-size: 16px;
+      border-radius: 6px;
     }
-    .pin-popover-close:hover { background: #f1f5f9; color: #0f172a; }
-    .pin-popover-coords {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
-      color: #64748b;
-      margin-bottom: 7px;
+    .pin-popover-close:hover { background: #f1f5f9; color: var(--ink); }
+    .pin-popover-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .pin-popover-input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+    .pin-popover-meta {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-bottom: 8px;
+      line-height: 1.35;
     }
     .pin-popover-actions { display: flex; gap: 6px; }
     .pin-popover-actions button {
-      min-height: 28px;
+      flex: 1;
+      min-height: 30px;
       padding: 4px 8px;
-      font-size: 11px;
+      font-size: 11.5px;
     }
 
     /* Touch long-press feedback ring */
     .longpress-ring {
       position: absolute;
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 3px solid #2563eb;
-      background: rgba(37, 99, 235, 0.16);
+      border: 3px solid var(--brand);
+      background: rgba(217, 119, 6, 0.18);
       transform: translate(-50%, -50%) scale(0.4);
       pointer-events: none;
       z-index: 15;
       animation: lpGrow 0.35s ease-out forwards;
     }
     @keyframes lpGrow {
-      to { transform: translate(-50%, -50%) scale(1.1); }
+      to { transform: translate(-50%, -50%) scale(1.12); }
     }
 
-    /* Mobile stacked layout: map on top, scrollable panel below */
+    /* Mobile stacked layout: map on top, guided wizard below */
     @media (max-width: 767px) {
       body { flex-direction: column-reverse; }
       .map-wrap {
-        flex: 0 0 46dvh;
-        min-height: 240px;
+        flex: 0 0 44dvh;
+        min-height: 225px;
         border-bottom: 1px solid #cbd5e1;
         transition: flex-basis 0.2s ease;
       }
-      body.map-expanded .map-wrap { flex-basis: 74dvh; }
-      #btn-expand-map { display: inline-flex; align-items: center; justify-content: center; }
+      body.map-expanded .map-wrap { flex-basis: 72dvh; }
+      #btn-expand-map { display: inline-flex; }
       .sidebar {
         width: 100%;
         flex: 1;
         border-right: none;
-        padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
       }
-      .search-row input, textarea { font-size: 15px; }
-      .del-pt-btn { width: 34px; height: 34px; min-height: 34px; }
+      .brand-header { padding: 10px 12px 8px; }
+      .brand-top { margin-bottom: 8px; }
+      .wizard-body { padding: 11px 12px; }
+      .wizard-footer { padding: 9px 12px calc(10px + env(safe-area-inset-bottom)); }
+      .search-row input, .crew-name-input, .pin-popover-input { font-size: 15px; }
+      .del-pt-btn { width: 36px; height: 36px; min-height: 36px; }
     }
   </style>
 </head>
 <body>
   <aside class="sidebar">
-    <h1>
-      <span>Midpoint Visualizer</span>
-      <span class="hint" id="pt-count">0 pts</span>
-    </h1>
-
-    <div class="search-wrap">
-      <div class="search-row">
-        <input id="search-input" type="text" autocomplete="off" placeholder="Enter Eircode, address, or coords..." />
-        <button id="btn-search" class="primary">Add</button>
-      </div>
-      <div id="search-results" class="search-results hidden"></div>
-    </div>
-
-    <div class="btn-row">
-      <button id="btn-gps">Use My Location</button>
-      <button id="btn-fit" disabled>Fit</button>
-      <button id="btn-share" disabled>Share</button>
-      <button id="btn-clear" class="danger-subtle" title="Remove all points" disabled>Clear</button>
-    </div>
-
-    <div id="midpoints-section" class="midpoints-section hidden">
-      <div class="mode-tabs" id="mode-tabs">
-        <button data-mode="both" class="active">Both</button>
-        <button data-mode="centroid">Average</button>
-        <button data-mode="minimax">Fairest</button>
+    <!-- Persistent Brand Header + 3-Step Stepper -->
+    <header class="brand-header">
+      <div class="brand-top">
+        <div class="brand-title">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 11h1a3 3 0 0 1 0 6h-1"/>
+              <path d="M9 12v6"/>
+              <path d="M13 12v6"/>
+              <path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"/>
+              <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/>
+            </svg>
+          </span>
+          <span>Find Us a Pub</span>
+        </div>
+        <span class="crew-pill" id="crew-count-pill">0 people</span>
       </div>
 
-      <div class="card" id="card-centroid">
-        <div class="card-header">
-          <span class="badge"><span class="dot centroid"></span>Average Center</span>
-        </div>
-        <div class="card-sub">Balances overall distances across all points</div>
-        <div class="coord-val" id="val-centroid">—</div>
-        <div class="card-actions">
-          <button id="copy-centroid" disabled>Copy</button>
-          <a id="link-centroid" class="disabled" href="#" target="_blank" rel="noopener">Maps</a>
-          <button id="pub-centroid" class="pub-btn" disabled>Find Pub</button>
-        </div>
-      </div>
+      <nav class="stepper" aria-label="Pub finder steps">
+        <button class="step-btn active" id="nav-step-1" data-step="1">
+          <span class="step-num">1</span>Crew
+        </button>
+        <button class="step-btn" id="nav-step-2" data-step="2" disabled>
+          <span class="step-num">2</span>Middle
+        </button>
+        <button class="step-btn" id="nav-step-3" data-step="3" disabled>
+          <span class="step-num">3</span>Pub
+        </button>
+      </nav>
+    </header>
 
-      <div class="card" id="card-minimax">
-        <div class="card-header">
-          <span class="badge"><span class="dot minimax"></span>Fairest Center</span>
-          <span class="hint" id="val-radius"></span>
-        </div>
-        <div class="card-sub">Equalizes the longest trip for anyone</div>
-        <div class="coord-val" id="val-minimax">—</div>
-        <div class="card-actions">
-          <button id="copy-minimax" disabled>Copy</button>
-          <a id="link-minimax" class="disabled" href="#" target="_blank" rel="noopener">Maps</a>
-          <button id="pub-minimax" class="pub-btn" disabled>Find Pub</button>
-        </div>
-      </div>
+    <!-- Wizard Step Content -->
+    <div class="wizard-body" id="wizard-body">
 
-      <div class="card pub-card hidden" id="card-pub">
-        <div class="card-header">
-          <span class="badge"><span class="dot pub"></span><span id="pub-title">Closest Pub</span></span>
-          <button id="close-pub" class="close-btn" aria-label="Clear pub" title="Clear pub">×</button>
+      <!-- STEP 1: CREW -->
+      <section class="step-pane" id="pane-step-1">
+        <div>
+          <h2 class="step-heading">Where is everyone starting?</h2>
+          <p class="step-lead">Add everyone coming for pints by Eircode, address, GPS, or dropping pins on the map.</p>
         </div>
-        <div class="pub-name" id="val-pub-name">—</div>
-        <div class="pub-meta" id="val-pub-meta"></div>
-        <div class="card-actions">
-          <button id="copy-pub">Copy Coords</button>
-          <a id="link-pub" href="#" target="_blank" rel="noopener">Open in Maps</a>
+
+        <div class="search-wrap">
+          <div class="search-row">
+            <input id="search-input" type="text" autocomplete="off" placeholder="Eircode, town, address, or Maps link..." />
+            <button id="btn-search" class="btn-accent">Add</button>
+          </div>
+          <div id="search-results" class="search-results hidden"></div>
         </div>
-        <div class="pub-list" id="pub-list"></div>
-      </div>
+
+        <div class="quick-actions">
+          <button id="btn-gps">Use My Location</button>
+          <button id="btn-clear" class="danger-subtle" disabled>Clear All</button>
+        </div>
+
+        <div id="empty-crew" class="empty-card">
+          No one added yet.<br />
+          Search an <strong>Eircode or address</strong> above, tap <strong>Use My Location</strong>, or drop a pin on the map (<strong>click</strong> on desktop, <strong>long-press</strong> on touch).
+        </div>
+
+        <div id="crew-list" class="crew-list hidden"></div>
+
+        <div id="one-person-nudge" class="progress-nudge hidden">
+          Add at least 1 more person so we can find the middle.
+        </div>
+
+        <p class="footnote" id="crew-tip">Tip: Click any name above to label it (e.g. "Sean", "Aoife"). Double-click a map pin to remove it.</p>
+      </section>
+
+      <!-- STEP 2: MIDDLE -->
+      <section class="step-pane hidden" id="pane-step-2">
+        <div>
+          <h2 class="step-heading">Here's the middle ground</h2>
+          <p class="step-lead">We default to the Average Center, or switch to Fairest Center if someone lives further out.</p>
+        </div>
+
+        <div id="outlier-callout" class="outlier-callout hidden"></div>
+
+        <div class="choice-stack" role="radiogroup" aria-label="Midpoint method">
+          <button type="button" class="choice-card selected" id="choice-average" data-center-mode="average" aria-checked="true">
+            <div class="choice-head">
+              <span class="choice-title"><span class="dot average"></span>Average Center</span>
+              <span class="choice-badge" id="badge-average">Default</span>
+            </div>
+            <span class="choice-desc">Best overall balance across the whole crew.</span>
+          </button>
+
+          <button type="button" class="choice-card" id="choice-fairest" data-center-mode="fairest" aria-checked="false">
+            <div class="choice-head">
+              <span class="choice-title"><span class="dot fairest"></span>Fairest Center</span>
+              <span class="choice-badge" id="badge-fairest">Equal max</span>
+            </div>
+            <span class="choice-desc">Keeps the longest trip as short as possible for everyone.</span>
+          </button>
+        </div>
+
+        <div class="section-label">
+          <span>Everyone's Distance to Middle</span>
+          <span>Straight-line</span>
+        </div>
+        <div id="middle-trips" class="trip-list"></div>
+      </section>
+
+      <!-- STEP 3: PUB -->
+      <section class="step-pane hidden" id="pane-step-3">
+        <!-- Loading State -->
+        <div id="pub-loading" class="scouting-card hidden">
+          <div class="spinner" aria-hidden="true"></div>
+          <div>
+            <strong>Scouting nearby pubs...</strong>
+            <p class="step-lead" style="color:#92400e; margin-top:3px;">Checking OpenStreetMap around your chosen middle.</p>
+          </div>
+        </div>
+
+        <!-- Error / Empty State -->
+        <div id="pub-empty" class="empty-card hidden">
+          <strong id="pub-empty-title">No pubs found nearby</strong>
+          <p id="pub-empty-msg" style="margin-top:4px;"></p>
+          <div style="display:flex; gap:6px; margin-top:10px; justify-content:center;">
+            <button id="btn-retry-pubs" class="btn-accent">Try Again</button>
+            <button id="btn-back-middle-empty">Change Middle</button>
+          </div>
+        </div>
+
+        <!-- Results State -->
+        <div id="pub-results-wrap" class="step-pane hidden">
+          <div>
+            <h2 class="step-heading">Time for pints</h2>
+            <p class="step-lead" id="pub-step-lead">Closest pubs to your Average Center. Tap any pub to compare everyone's trip.</p>
+          </div>
+
+          <div id="widened-note" class="widened-note hidden"></div>
+
+          <div class="pub-winner-card">
+            <div class="pub-winner-top">
+              <span class="pub-tag" id="pub-rank-tag">Closest Pick</span>
+              <span class="footnote" id="pub-dist-mid" style="color:#92400e; font-weight:700;"></span>
+            </div>
+            <div class="pub-winner-name" id="val-pub-name">—</div>
+            <div class="pub-winner-meta" id="val-pub-addr"></div>
+            <div class="pub-winner-actions">
+              <a id="link-pub-maps" class="btn-link maps-cta" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+              <button id="btn-copy-pub">Copy Coords</button>
+            </div>
+          </div>
+
+          <div id="shared-more-wrap" class="hidden">
+            <button id="btn-load-more-pubs" style="width:100%;">Scout other pubs near this middle</button>
+          </div>
+
+          <div class="section-label">
+            <span>Everyone's Trip to This Pub</span>
+            <span>Straight-line</span>
+          </div>
+          <div id="pub-trips" class="trip-list"></div>
+
+          <div id="other-pubs-section">
+            <div class="section-label" style="margin-bottom:6px;">
+              <span>Nearby Pub Options</span>
+              <span id="pub-options-count"></span>
+            </div>
+            <div id="pub-list" class="pub-list"></div>
+          </div>
+
+          <div class="mid-switch-bar">
+            <span id="pub-anchor-summary">Centered on Average Center</span>
+            <button id="btn-switch-center">Try Fairest Instead</button>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div id="empty-state" class="empty-state">
-      Search an <strong>Eircode or address</strong> above, tap <strong>Use My Location</strong>, or drop pins on the map (<strong>click</strong> on desktop, <strong>long-press</strong> on touch).<br />
-      Click or tap any pin to inspect or remove it.
-    </div>
-
-    <div id="one-point-hint" class="progress-hint hidden">
-      Add 1 more point to calculate midpoints.
-    </div>
-
-    <div id="points-section" class="hidden">
-      <table id="dist-table">
-        <thead>
-          <tr>
-            <th>Point</th>
-            <th>Average</th>
-            <th>Fairest</th>
-            <th id="th-pub" class="col-pub hidden">Pub</th>
-            <th style="width:34px;"></th>
-          </tr>
-        </thead>
-        <tbody id="dist-body"></tbody>
-      </table>
-      <div class="table-note">Straight-line distances (as the crow flies) · Click a row to focus on map.</div>
-    </div>
-
-    <details class="raw-box">
-      <summary>Bulk paste / edit coordinates</summary>
-      <textarea id="coords-input" spellcheck="false" placeholder="lat, lng | Optional label (or Google Maps URLs, one per line)"></textarea>
-    </details>
-
-    <div class="hint">Click (or long-press on touch) map to add · Click/tap a pin to remove · Drag to pan · Pinch/scroll to zoom.</div>
+    <!-- Step-Aware Bottom CTA Footer -->
+    <footer class="wizard-footer" id="wizard-footer">
+      <button id="btn-footer-back" class="cta-secondary hidden">← Back</button>
+      <button id="btn-footer-primary" class="cta-primary" disabled>Add at least 2 people</button>
+    </footer>
   </aside>
 
+  <!-- Interactive Map -->
   <main class="map-wrap" id="map">
     <div id="tiles"></div>
     <svg id="overlay"></svg>
+    <div id="map-pill" class="map-pill">Click map to drop a person's pin</div>
     <div id="longpress-ring" class="longpress-ring hidden"></div>
-    <div id="pin-popover" class="pin-popover hidden" role="dialog" aria-label="Selected point">
+
+    <!-- On-map pin popover (editable name on Step 1; info card on Steps 2-3) -->
+    <div id="pin-popover" class="pin-popover hidden" role="dialog" aria-label="Selected person">
       <div class="pin-popover-head">
-        <span id="popover-title" class="pin-popover-title">Point</span>
+        <span id="popover-tag" class="pin-popover-tag">Person 1</span>
         <button id="popover-close" class="pin-popover-close" aria-label="Close">×</button>
       </div>
-      <div id="popover-coords" class="pin-popover-coords"></div>
-      <div class="pin-popover-actions">
+      <input id="popover-name-input" class="pin-popover-input" type="text" placeholder="Name or place..." />
+      <div id="popover-meta" class="pin-popover-meta"></div>
+      <div class="pin-popover-actions" id="popover-actions">
         <button id="popover-remove" class="danger-subtle">Remove Pin</button>
       </div>
     </div>
+
+    <!-- Floating Toast & Undo -->
     <div id="map-toast" class="map-toast hidden" role="status" aria-live="polite">
       <span id="status"></span>
       <button id="btn-undo" class="undo-link hidden">Undo</button>
     </div>
+
+    <!-- Map Zoom / Fit / Mobile Expand Controls -->
     <div class="map-controls">
       <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="btn-fit-map" aria-label="Fit all pins" title="Fit all pins">⤢</button>
       <button id="btn-expand-map" aria-label="Toggle map height" title="Toggle map height">⇕</button>
     </div>
-    <div class="attribution">Tiles © Esri · Search &amp; POIs © OpenStreetMap</div>
+
+    <div class="attribution">Tiles © Esri · Search &amp; Pubs © OpenStreetMap</div>
   </main>
 
   <script>
-    const STORAGE_KEY = "midpoint_visualizer_coords_v2";
+    const STORAGE_KEY = "find_us_a_pub_v1";
     const TILE_SIZE = 256;
     const TILE_URL = (z, x, y) =>
       `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
@@ -679,69 +1197,103 @@
     ];
 
     const EIRCODE_RX = /^([AC-FHKNPRTV-Y]\d[0-9W])\s?([0-9AC-FHKNPRTV-Y]{4})$/i;
+    const IS_COARSE_POINTER = window.matchMedia?.("(pointer: coarse)")?.matches || false;
 
+    // --- Central Application State ---
     const state = {
-      points: [],
-      centroid: null,
-      minimax: null,
-      pubs: [],
+      step: 1, // 1 = Crew, 2 = Middle, 3 = Pub
+      points: [], // [{ lat, lng, label, sub }]
+      average: null, // { lat, lng }
+      fairest: null, // { lat, lng, radiusKm }
+      centerMode: "average", // Default per user preference: "average" | "fairest"
+      pubs: [], // [{ name, lat, lng, address, distKm }]
       selectedPubIndex: 0,
-      pubAnchor: null,
-      pubAnchorLabel: "",
-      mode: "both",
-      center: { lat: 53.35, lng: -7.75 },
+      pubSearchedForMode: null,
+      pubSearchWidened: false,
+      pubLoading: false,
+      pubError: "",
+      sharedOnlyPub: false,
+      center: { lat: 53.35, lng: -7.75 }, // Ireland overview
       zoom: 7,
       tiles: new Map(),
-      lastInputSnapshot: null,
+      lastPointsSnapshot: null,
       hoveredPointIndex: -1,
       selectedPointIndex: -1,
       lastMarkerTap: null,
       lastEmptyTap: null,
     };
 
-    // --- DOM refs ---
+    // --- DOM References ---
+    const elCrewCountPill = document.getElementById("crew-count-pill");
+    const elNavStep1 = document.getElementById("nav-step-1");
+    const elNavStep2 = document.getElementById("nav-step-2");
+    const elNavStep3 = document.getElementById("nav-step-3");
+    const elWizardBody = document.getElementById("wizard-body");
+    const elPane1 = document.getElementById("pane-step-1");
+    const elPane2 = document.getElementById("pane-step-2");
+    const elPane3 = document.getElementById("pane-step-3");
+    const elBtnFooterBack = document.getElementById("btn-footer-back");
+    const elBtnFooterPrimary = document.getElementById("btn-footer-primary");
+
+    // Step 1 DOM
     const elSearchInput = document.getElementById("search-input");
     const elBtnSearch = document.getElementById("btn-search");
     const elSearchResults = document.getElementById("search-results");
-    const elBtnFit = document.getElementById("btn-fit");
-    const elBtnShare = document.getElementById("btn-share");
+    const elBtnGps = document.getElementById("btn-gps");
     const elBtnClear = document.getElementById("btn-clear");
-    const elInput = document.getElementById("coords-input");
-    const elPtCount = document.getElementById("pt-count");
-    const elMapToast = document.getElementById("map-toast");
-    const elStatus = document.getElementById("status");
-    const elBtnUndo = document.getElementById("btn-undo");
-    const elMidpointsSection = document.getElementById("midpoints-section");
-    const elOnePointHint = document.getElementById("one-point-hint");
-    const elPointsSection = document.getElementById("points-section");
-    const elValCentroid = document.getElementById("val-centroid");
-    const elValMinimax = document.getElementById("val-minimax");
-    const elValRadius = document.getElementById("val-radius");
-    const elCopyCentroid = document.getElementById("copy-centroid");
-    const elCopyMinimax = document.getElementById("copy-minimax");
-    const elLinkCentroid = document.getElementById("link-centroid");
-    const elLinkMinimax = document.getElementById("link-minimax");
-    const elPubCentroid = document.getElementById("pub-centroid");
-    const elPubMinimax = document.getElementById("pub-minimax");
-    const elCardPub = document.getElementById("card-pub");
-    const elPubTitle = document.getElementById("pub-title");
+    const elEmptyCrew = document.getElementById("empty-crew");
+    const elCrewList = document.getElementById("crew-list");
+    const elOnePersonNudge = document.getElementById("one-person-nudge");
+    const elCrewTip = document.getElementById("crew-tip");
+
+    // Step 2 DOM
+    const elOutlierCallout = document.getElementById("outlier-callout");
+    const elChoiceAverage = document.getElementById("choice-average");
+    const elChoiceFairest = document.getElementById("choice-fairest");
+    const elBadgeAverage = document.getElementById("badge-average");
+    const elBadgeFairest = document.getElementById("badge-fairest");
+    const elMiddleTrips = document.getElementById("middle-trips");
+
+    // Step 3 DOM
+    const elPubLoading = document.getElementById("pub-loading");
+    const elPubEmpty = document.getElementById("pub-empty");
+    const elPubEmptyTitle = document.getElementById("pub-empty-title");
+    const elPubEmptyMsg = document.getElementById("pub-empty-msg");
+    const elPubResultsWrap = document.getElementById("pub-results-wrap");
+    const elPubStepLead = document.getElementById("pub-step-lead");
+    const elWidenedNote = document.getElementById("widened-note");
+    const elPubRankTag = document.getElementById("pub-rank-tag");
+    const elPubDistMid = document.getElementById("pub-dist-mid");
     const elValPubName = document.getElementById("val-pub-name");
-    const elValPubMeta = document.getElementById("val-pub-meta");
-    const elLinkPub = document.getElementById("link-pub");
+    const elValPubAddr = document.getElementById("val-pub-addr");
+    const elLinkPubMaps = document.getElementById("link-pub-maps");
+    const elBtnCopyPub = document.getElementById("btn-copy-pub");
+    const elSharedMoreWrap = document.getElementById("shared-more-wrap");
+    const elBtnLoadMorePubs = document.getElementById("btn-load-more-pubs");
+    const elPubTrips = document.getElementById("pub-trips");
+    const elOtherPubsSection = document.getElementById("other-pubs-section");
+    const elPubOptionsCount = document.getElementById("pub-options-count");
     const elPubList = document.getElementById("pub-list");
-    const elEmptyState = document.getElementById("empty-state");
-    const elDistTable = document.getElementById("dist-table");
-    const elThPub = document.getElementById("th-pub");
-    const elDistBody = document.getElementById("dist-body");
+    const elPubAnchorSummary = document.getElementById("pub-anchor-summary");
+    const elBtnSwitchCenter = document.getElementById("btn-switch-center");
+
+    // Map DOM
     const elMap = document.getElementById("map");
     const elTiles = document.getElementById("tiles");
     const elOverlay = document.getElementById("overlay");
+    const elMapPill = document.getElementById("map-pill");
     const elLongpressRing = document.getElementById("longpress-ring");
     const elPinPopover = document.getElementById("pin-popover");
-    const elPopoverTitle = document.getElementById("popover-title");
-    const elPopoverCoords = document.getElementById("popover-coords");
+    const elPopoverTag = document.getElementById("popover-tag");
+    const elPopoverNameInput = document.getElementById("popover-name-input");
+    const elPopoverMeta = document.getElementById("popover-meta");
+    const elPopoverActions = document.getElementById("popover-actions");
     const elPopoverRemove = document.getElementById("popover-remove");
     const elPopoverClose = document.getElementById("popover-close");
+    const elMapToast = document.getElementById("map-toast");
+    const elStatus = document.getElementById("status");
+    const elBtnUndo = document.getElementById("btn-undo");
+    const elBtnFitMap = document.getElementById("btn-fit-map");
 
     // --- Utilities ---
     const esc = (s) =>
@@ -749,6 +1301,10 @@
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const toRad = (deg) => (deg * Math.PI) / 180;
     const toDeg = (rad) => (rad * 180) / Math.PI;
+    const fmtCoord = (p) => `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`;
+    const displayLabel = (p, idx) => (p.label && p.label.trim() ? p.label.trim() : `Person ${idx + 1}`);
+    const activeCenter = () => (state.centerMode === "fairest" ? state.fairest : state.average);
+    const activeCenterName = () => (state.centerMode === "fairest" ? "Fairest Center" : "Average Center");
 
     async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
       const controller = new AbortController();
@@ -767,7 +1323,26 @@
       }
     }
 
-    // --- Geospatial math ---
+    function copyText(text, label) {
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        ta.remove();
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      setStatus(`Copied ${label}`);
+    }
+
+    // --- Geospatial Math ---
     function haversineKm(a, b) {
       const R = 6371.0;
       const dLat = toRad(b.lat - a.lat);
@@ -844,6 +1419,37 @@
       return { ...center, radiusKm };
     }
 
+    function bboxAround(anchor, radiusKm) {
+      const dLat = radiusKm / 110.574;
+      const dLng = radiusKm / (111.32 * Math.max(0.1, Math.cos(toRad(anchor.lat))));
+      return {
+        south: clamp(anchor.lat - dLat, -85, 85),
+        north: clamp(anchor.lat + dLat, -85, 85),
+        west: clamp(anchor.lng - dLng, -180, 180),
+        east: clamp(anchor.lng + dLng, -180, 180),
+      };
+    }
+
+    // --- Direct Coordinates / Google Maps URL Parser ---
+    function parseDirectCoord(rawText) {
+      const patterns = [
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /[?&](?:q|query)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/,
+      ];
+      for (const rx of patterns) {
+        const m = rawText.trim().match(rx);
+        if (!m) continue;
+        const lat = parseFloat(m[1]);
+        const lng = parseFloat(m[2]);
+        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+          return { lat, lng };
+        }
+      }
+      return null;
+    }
+
     // --- Eircode & Address Search (Nominatim -> Photon fallback) ---
     function hideSearchResults() {
       elSearchResults.classList.add("hidden");
@@ -916,13 +1522,11 @@
     async function handleSearchSubmit() {
       const raw = elSearchInput.value.trim();
       if (!raw) return;
-
       hideSearchResults();
 
-      // Direct coordinates or Google Maps URL
-      const direct = parseLine(raw);
+      const direct = parseDirectCoord(raw);
       if (direct) {
-        appendPoint(direct, direct.label || "", `Added P${state.points.length + 1}`, true);
+        addPoint(direct.lat, direct.lng, "", "", `Added Person ${state.points.length + 1}`, true);
         elSearchInput.value = "";
         return;
       }
@@ -938,13 +1542,9 @@
 
       try {
         let results = [];
-        try {
-          results = await geocodeNominatim(query, isEircode);
-        } catch {}
+        try { results = await geocodeNominatim(query, isEircode); } catch {}
         if (!results.length) {
-          try {
-            results = await geocodePhoton(query, isEircode);
-          } catch {}
+          try { results = await geocodePhoton(query, isEircode); } catch {}
         }
 
         if (!results.length) {
@@ -955,11 +1555,11 @@
         if (results.length === 1 || isEircode) {
           const top = results[0];
           const detail = top.subtitle ? ` — ${top.subtitle}` : "";
-          appendPoint(top, top.label, `Added ${top.label}${detail}`, true);
+          addPoint(top.lat, top.lng, top.label, top.subtitle, `Added ${top.label}${detail}`, true);
           elSearchInput.value = "";
         } else {
           showSearchResults(results);
-          setStatus(`Select a match for "${query}".`, 4000);
+          setStatus(`Pick a match for "${query}".`, 4000);
         }
       } catch (err) {
         setStatus(`Search failed (${err.message}).`);
@@ -968,18 +1568,7 @@
       }
     }
 
-    // --- Resilient Pub Search (Photon -> Overpass -> Nominatim) ---
-    function bboxAround(anchor, radiusKm) {
-      const dLat = radiusKm / 110.574;
-      const dLng = radiusKm / (111.32 * Math.max(0.1, Math.cos(toRad(anchor.lat))));
-      return {
-        south: clamp(anchor.lat - dLat, -85, 85),
-        north: clamp(anchor.lat + dLat, -85, 85),
-        west: clamp(anchor.lng - dLng, -180, 180),
-        east: clamp(anchor.lng + dLng, -180, 180),
-      };
-    }
-
+    // --- Resilient Multi-Provider Pub Search (Photon -> Overpass -> Nominatim) ---
     async function queryOverpass(ql) {
       let lastErr = null;
       for (const url of OVERPASS_ENDPOINTS) {
@@ -1086,11 +1675,20 @@
         .sort((a, b) => a.distKm - b.distKm);
     }
 
-    async function findClosestPub(anchor, anchorLabel) {
+    async function scoutPubs(forceRefresh = false) {
+      const anchor = activeCenter();
       if (!anchor) return;
-      const pubBtns = document.querySelectorAll(".pub-btn");
-      pubBtns.forEach((b) => (b.disabled = true));
-      setStatus(`Searching pubs near ${anchorLabel}...`, 15000);
+
+      if (!forceRefresh && state.pubs.length && !state.sharedOnlyPub && state.pubSearchedForMode === state.centerMode) {
+        renderWizard();
+        fitCurrentStep();
+        return;
+      }
+
+      state.pubLoading = true;
+      state.pubError = "";
+      state.sharedOnlyPub = false;
+      renderWizard();
 
       try {
         const providers = [
@@ -1100,6 +1698,7 @@
         ];
 
         let raw = [];
+        let widened = false;
         let anySucceeded = false;
         let lastErr = null;
 
@@ -1110,6 +1709,7 @@
               anySucceeded = true;
               if (hits.length) {
                 raw = hits;
+                widened = radiusKm > 5;
                 break;
               }
             }
@@ -1134,70 +1734,372 @@
           if (deduped.length >= 5) break;
         }
 
-        if (!deduped.length) {
-          setStatus(`No pubs found within 15 km of ${anchorLabel}.`);
-          return;
-        }
-
         state.pubs = deduped;
         state.selectedPubIndex = 0;
-        state.pubAnchor = anchor;
-        state.pubAnchorLabel = anchorLabel;
+        state.pubSearchedForMode = state.centerMode;
+        state.pubSearchWidened = widened;
 
-        renderPubCard();
-        renderDistanceTable();
-        renderOverlay();
-        setStatus(`Found ${deduped[0].name} (${deduped[0].distKm.toFixed(2)} km away).`);
+        if (!deduped.length) {
+          state.pubError = `We couldn't find any pubs within 15 km of the ${activeCenterName()}.`;
+        } else {
+          setStatus(`Found ${deduped[0].name} (${deduped[0].distKm.toFixed(1)} km from middle)`);
+        }
       } catch (err) {
-        setStatus(`Pub search failed (${err.message}). Try again.`);
+        state.pubs = [];
+        state.pubError = `Pub lookup timed out or failed (${err.message}). Give it another shot.`;
       } finally {
-        const hasMidpoints = state.points.length >= 2;
-        pubBtns.forEach((b) => (b.disabled = !hasMidpoints));
+        state.pubLoading = false;
+        renderWizard();
+        fitCurrentStep();
       }
     }
 
-    function clearPubs() {
-      state.pubs = [];
-      state.selectedPubIndex = 0;
-      state.pubAnchor = null;
-      state.pubAnchorLabel = "";
-      elCardPub.classList.add("hidden");
-      elThPub.classList.add("hidden");
-      renderDistanceTable();
-      renderOverlay();
+    // --- State Management & Persistence ---
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            points: state.points,
+            centerMode: state.centerMode,
+          })
+        );
+      } catch {}
     }
 
-    function renderPubCard() {
-      const pub = state.pubs[state.selectedPubIndex];
-      if (!pub) {
-        elCardPub.classList.add("hidden");
-        elThPub.classList.add("hidden");
+    function snapshotPoints() {
+      state.lastPointsSnapshot = state.points.map((p) => ({ ...p }));
+    }
+
+    function recomputeCenters() {
+      if (state.points.length < 2) {
+        state.average = null;
+        state.fairest = null;
+        if (state.step > 1) state.step = 1;
+      } else {
+        state.average = sphericalCentroid(state.points);
+        state.fairest = smallestEnclosingCircle(state.points);
+      }
+      saveState();
+    }
+
+    function invalidatePubs() {
+      state.pubs = [];
+      state.selectedPubIndex = 0;
+      state.pubSearchedForMode = null;
+      state.pubSearchWidened = false;
+      state.pubError = "";
+      state.sharedOnlyPub = false;
+    }
+
+    function addPoint(lat, lng, label, sub, toastMsg, shouldFit = false) {
+      snapshotPoints();
+      state.points.push({
+        lat,
+        lng,
+        label: (label || "").trim(),
+        sub: (sub || "").trim(),
+      });
+      state.selectedPointIndex = -1;
+      invalidatePubs();
+      recomputeCenters();
+      renderWizard();
+      if (shouldFit) fitPoints(state.points);
+      renderMap();
+      setStatus(toastMsg || `Added Person ${state.points.length}`, 5000, true);
+    }
+
+    function removePointAt(idx) {
+      const target = state.points[idx];
+      if (!target) return;
+      snapshotPoints();
+      const name = displayLabel(target, idx);
+      state.points.splice(idx, 1);
+      state.selectedPointIndex = -1;
+      state.hoveredPointIndex = -1;
+      invalidatePubs();
+      recomputeCenters();
+      renderWizard();
+      renderMap();
+      setStatus(`Removed ${name}`, 5000, true);
+    }
+
+    function renamePointAt(idx, newLabel) {
+      const target = state.points[idx];
+      if (!target) return;
+      target.label = newLabel.trim();
+      saveState();
+      renderOverlay();
+      if (state.step === 2) renderStep2();
+      if (state.step === 3) renderStep3();
+    }
+
+    // --- Wizard Navigation ---
+    function goToStep(nextStep) {
+      if (nextStep > 1 && state.points.length < 2) return;
+      state.step = nextStep;
+      closePinPopover();
+      hideSearchResults();
+      elWizardBody.scrollTop = 0;
+
+      if (nextStep === 3) {
+        renderWizard();
+        scoutPubs(false);
         return;
       }
 
-      elCardPub.classList.remove("hidden");
-      elThPub.classList.remove("hidden");
-      elPubTitle.textContent = `Closest Pub to ${state.pubAnchorLabel}`;
-      elValPubName.textContent = pub.name;
+      renderWizard();
+      fitCurrentStep();
+    }
 
-      const metaParts = [`${pub.distKm.toFixed(2)} km from ${state.pubAnchorLabel}`];
-      if (pub.address) metaParts.push(pub.address);
-      elValPubMeta.textContent = metaParts.join(" · ");
+    function fitCurrentStep() {
+      if (!state.points.length) {
+        renderMap();
+        return;
+      }
+      if (state.step === 3 && state.pubs.length) {
+        const pub = state.pubs[state.selectedPubIndex];
+        const anchor = activeCenter();
+        const framePts = [...state.points];
+        if (pub) framePts.push(pub);
+        if (anchor) framePts.push(anchor);
+        fitPoints(framePts);
+      } else {
+        fitPoints(state.points);
+      }
+      renderMap();
+    }
 
-      elLinkPub.href = `https://www.google.com/maps/search/${encodeURIComponent(pub.name)}/@${pub.lat.toFixed(6)},${pub.lng.toFixed(6)},16z`;
+    // --- Rendering Wizard UI ---
+    function renderStep1() {
+      const count = state.points.length;
+      elBtnClear.disabled = count === 0;
+      elEmptyCrew.classList.toggle("hidden", count > 0);
+      elCrewList.classList.toggle("hidden", count === 0);
+      elOnePersonNudge.classList.toggle("hidden", count !== 1);
+      elCrewTip.classList.toggle("hidden", count === 0);
 
-      elPubList.innerHTML = state.pubs
-        .map(
-          (p, i) => `
-          <div class="pub-item ${i === state.selectedPubIndex ? "selected" : ""}" data-idx="${i}">
-            <span class="pub-item-name">${i + 1}. ${esc(p.name)}</span>
-            <span>${p.distKm.toFixed(2)} km</span>
-          </div>`
-        )
+      if (!count) {
+        elCrewList.innerHTML = "";
+        return;
+      }
+
+      elCrewList.innerHTML = state.points
+        .map((p, idx) => {
+          const subText = p.sub || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+          const selectedCls = idx === state.selectedPointIndex ? " selected" : "";
+          return `
+            <div class="crew-item${selectedCls}" data-crew-idx="${idx}">
+              <button type="button" class="crew-num-btn" data-focus-idx="${idx}" title="Show on map">${idx + 1}</button>
+              <div class="crew-fields">
+                <input
+                  type="text"
+                  class="crew-name-input"
+                  data-rename-idx="${idx}"
+                  value="${esc(p.label)}"
+                  placeholder="Person ${idx + 1} (tap to label)"
+                  aria-label="Label for person ${idx + 1}"
+                />
+                <div class="crew-sub" title="${esc(subText)}">${esc(subText)}</div>
+              </div>
+              <button type="button" class="del-pt-btn" data-del-idx="${idx}" aria-label="Remove person ${idx + 1}" title="Remove">×</button>
+            </div>`;
+        })
         .join("");
     }
 
-    // --- Web Mercator projection (supports fractional zoom) ---
+    function renderStep2() {
+      if (!state.average || !state.fairest) return;
+
+      const avgDists = state.points.map((p) => haversineKm(p, state.average));
+      const fairDists = state.points.map((p) => haversineKm(p, state.fairest));
+      const maxAvg = Math.max(...avgDists);
+      const maxFair = Math.max(...fairDists);
+      const avgMean = avgDists.reduce((s, d) => s + d, 0) / avgDists.length;
+
+      elBadgeAverage.textContent = `Avg ${avgMean.toFixed(1)} km`;
+      elBadgeFairest.textContent = `Max ${maxFair.toFixed(1)} km`;
+
+      const isAvg = state.centerMode === "average";
+      elChoiceAverage.classList.toggle("selected", isAvg);
+      elChoiceAverage.setAttribute("aria-checked", String(isAvg));
+      elChoiceFairest.classList.toggle("selected", !isAvg);
+      elChoiceFairest.setAttribute("aria-checked", String(!isAvg));
+
+      // Smart Story Moment: Outlier Nudge when someone lives meaningfully further away
+      const gapKm = maxAvg - maxFair;
+      if (gapKm >= 2.0) {
+        const furthestIdx = avgDists.indexOf(maxAvg);
+        const furthestName = displayLabel(state.points[furthestIdx], furthestIdx);
+        elOutlierCallout.innerHTML =
+          `Heads up: <strong>${esc(furthestName)}</strong> is furthest out at <strong>${maxAvg.toFixed(1)} km</strong> from the Average Center. ` +
+          `Switching to <strong>Fairest Center</strong> brings everyone under <strong>${maxFair.toFixed(1)} km</strong>.`;
+        elOutlierCallout.classList.remove("hidden");
+      } else {
+        elOutlierCallout.classList.add("hidden");
+      }
+
+      const target = activeCenter();
+      elMiddleTrips.innerHTML = state.points
+        .map((p, idx) => {
+          const dist = haversineKm(p, target).toFixed(1);
+          return `
+            <div class="trip-row" data-trip-focus="${idx}">
+              <div class="trip-person">
+                <span class="trip-num">${idx + 1}</span>
+                <span class="trip-name">${esc(displayLabel(p, idx))}</span>
+              </div>
+              <span class="trip-dist">${dist} km</span>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderStep3() {
+      elPubLoading.classList.toggle("hidden", !state.pubLoading);
+      const hasPubs = !state.pubLoading && state.pubs.length > 0;
+      const showEmpty = !state.pubLoading && !hasPubs;
+
+      elPubEmpty.classList.toggle("hidden", !showEmpty);
+      elPubResultsWrap.classList.toggle("hidden", !hasPubs);
+
+      if (showEmpty) {
+        elPubEmptyTitle.textContent = "Couldn't spot a pub right there";
+        elPubEmptyMsg.textContent = state.pubError || "Try switching midpoint or adjusting your crew.";
+        return;
+      }
+
+      if (!hasPubs) return;
+
+      const pub = state.pubs[state.selectedPubIndex];
+      const centerName = activeCenterName();
+      const otherCenterName = state.centerMode === "average" ? "Fairest Center" : "Average Center";
+
+      elPubStepLead.textContent = state.sharedOnlyPub
+        ? `Shared pub pick centered on the ${centerName}.`
+        : `Closest pubs to your ${centerName}. Tap any option below or on the map.`;
+
+      if (state.pubSearchWidened) {
+        elWidenedNote.textContent = "Pretty quiet right at the middle — we widened the search to 15 km to find the nearest pubs.";
+        elWidenedNote.classList.remove("hidden");
+      } else {
+        elWidenedNote.classList.add("hidden");
+      }
+
+      elPubRankTag.textContent = state.selectedPubIndex === 0
+        ? (state.sharedOnlyPub ? "Shared Pick" : "Closest Pick")
+        : `Option #${state.selectedPubIndex + 1}`;
+      elPubDistMid.textContent = `${pub.distKm.toFixed(1)} km from middle`;
+      elValPubName.textContent = pub.name;
+      elValPubAddr.textContent = pub.address || `${pub.lat.toFixed(5)}, ${pub.lng.toFixed(5)}`;
+      elLinkPubMaps.href = `https://www.google.com/maps/search/${encodeURIComponent(pub.name)}/@${pub.lat.toFixed(6)},${pub.lng.toFixed(6)},16z`;
+
+      elSharedMoreWrap.classList.toggle("hidden", !state.sharedOnlyPub);
+
+      elPubTrips.innerHTML = state.points
+        .map((p, idx) => {
+          const dist = haversineKm(p, pub).toFixed(1);
+          return `
+            <div class="trip-row" data-trip-focus="${idx}">
+              <div class="trip-person">
+                <span class="trip-num">${idx + 1}</span>
+                <span class="trip-name">${esc(displayLabel(p, idx))}</span>
+              </div>
+              <span class="trip-dist pub-accent">${dist} km</span>
+            </div>`;
+        })
+        .join("");
+
+      const showList = state.pubs.length > 1;
+      elOtherPubsSection.classList.toggle("hidden", !showList);
+      elPubOptionsCount.textContent = `${state.pubs.length} found`;
+      if (showList) {
+        elPubList.innerHTML = state.pubs
+          .map(
+            (p, idx) => `
+            <div class="pub-item ${idx === state.selectedPubIndex ? "selected" : ""}" data-pub-idx="${idx}">
+              <div class="pub-item-left">
+                <span class="pub-item-name">${idx + 1}. ${esc(p.name)}</span>
+                ${p.address ? `<span class="pub-item-addr">${esc(p.address)}</span>` : ""}
+              </div>
+              <span class="pub-item-dist">${p.distKm.toFixed(1)} km</span>
+            </div>`
+          )
+          .join("");
+      }
+
+      elPubAnchorSummary.textContent = `Using ${centerName}`;
+      elBtnSwitchCenter.textContent = `Try ${otherCenterName}`;
+    }
+
+    function renderWizard() {
+      const count = state.points.length;
+      elCrewCountPill.textContent = `${count} ${count === 1 ? "person" : "people"}`;
+
+      // Update Stepper States
+      const canProceed = count >= 2;
+      elNavStep1.className = `step-btn ${state.step === 1 ? "active" : "done"}`;
+      elNavStep2.className = `step-btn ${state.step === 2 ? "active" : state.step > 2 ? "done" : ""}`;
+      elNavStep2.disabled = !canProceed;
+      elNavStep3.className = `step-btn ${state.step === 3 ? "active" : ""}`;
+      elNavStep3.disabled = !canProceed;
+
+      // Toggle Panes
+      elPane1.classList.toggle("hidden", state.step !== 1);
+      elPane2.classList.toggle("hidden", state.step !== 2);
+      elPane3.classList.toggle("hidden", state.step !== 3);
+
+      // Update Map Instruction Pill
+      if (state.step === 1) {
+        elMapPill.textContent = IS_COARSE_POINTER
+          ? "Long-press map to add a person"
+          : "Click map to add a person · Double-click pin to remove";
+      } else if (state.step === 2) {
+        elMapPill.textContent = `Showing ${activeCenterName()} · Map pins locked`;
+      } else {
+        const pub = state.pubs[state.selectedPubIndex];
+        elMapPill.textContent = state.pubLoading
+          ? "Scouting pubs..."
+          : pub
+          ? `🍺 ${pub.name}`
+          : "Pub search";
+      }
+
+      elBtnFitMap.disabled = count === 0;
+
+      // Render active pane
+      if (state.step === 1) renderStep1();
+      if (state.step === 2) renderStep2();
+      if (state.step === 3) renderStep3();
+
+      // Update Sticky Footer CTA
+      if (state.step === 1) {
+        elBtnFooterBack.classList.add("hidden");
+        elBtnFooterPrimary.disabled = !canProceed;
+        elBtnFooterPrimary.textContent = canProceed
+          ? `Find the Middle (${count} people) →`
+          : count === 1
+          ? "Add 1 more person to continue"
+          : "Add at least 2 people";
+      } else if (state.step === 2) {
+        elBtnFooterBack.classList.remove("hidden");
+        elBtnFooterBack.textContent = "← Crew";
+        elBtnFooterPrimary.disabled = false;
+        elBtnFooterPrimary.textContent = "Find Us a Pub 🍺";
+      } else {
+        elBtnFooterBack.classList.remove("hidden");
+        elBtnFooterBack.textContent = "← Middle";
+        const hasWinner = !state.pubLoading && state.pubs.length > 0;
+        elBtnFooterPrimary.disabled = !hasWinner;
+        elBtnFooterPrimary.textContent = state.pubLoading
+          ? "Scouting pubs..."
+          : "Share with the Group";
+      }
+
+      renderOverlay();
+    }
+
+    // --- Web Mercator Projection (supports fractional zoom) ---
     const lngToTileX = (lng, z) => ((lng + 180) / 360) * 2 ** z;
     const latToTileY = (lat, z) => {
       const rad = toRad(clamp(lat, -85.0511, 85.0511));
@@ -1231,217 +2133,19 @@
       };
     }
 
-    // --- Coordinate & Google Maps URL parser ---
-    function parseLine(rawLine) {
-      const pipeIdx = rawLine.indexOf("|");
-      const coordPart = (pipeIdx >= 0 ? rawLine.slice(0, pipeIdx) : rawLine).trim();
-      const label = pipeIdx >= 0 ? rawLine.slice(pipeIdx + 1).trim() : "";
-
-      const patterns = [
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
-        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /[?&](?:q|query)=(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/,
-      ];
-      for (const rx of patterns) {
-        const m = coordPart.match(rx);
-        if (!m) continue;
-        const lat = parseFloat(m[1]);
-        const lng = parseFloat(m[2]);
-        if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-          return { lat, lng, label };
-        }
-      }
-      return null;
-    }
-
-    function parseCoords(text) {
-      const pts = [];
-      const lines = text.split(/\r?\n/);
-      lines.forEach((line, lineIndex) => {
-        const pt = parseLine(line.trim());
-        if (pt) pts.push({ ...pt, lineIndex });
-      });
-      return pts;
-    }
-
-    const fmtCoord = (p) => `${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}`;
-    const mapsUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(7)},${p.lng.toFixed(7)}`;
-
-    function renderDistanceTable() {
-      if (!state.points.length) {
-        elPointsSection.classList.add("hidden");
-        elEmptyState.classList.remove("hidden");
-        elDistBody.innerHTML = "";
-        return;
-      }
-
-      elEmptyState.classList.add("hidden");
-      elPointsSection.classList.remove("hidden");
-      const pub = state.pubs[state.selectedPubIndex] || null;
-      const hasMid = Boolean(state.centroid && state.minimax);
-
-      elDistBody.innerHTML = state.points
-        .map((p, idx) => {
-          const dc = hasMid ? `${haversineKm(p, state.centroid).toFixed(2)} km` : "—";
-          const dm = hasMid ? `${haversineKm(p, state.minimax).toFixed(2)} km` : "—";
-          const dpCell = pub
-            ? `<td class="col-pub">${haversineKm(p, pub).toFixed(2)} km</td>`
-            : "";
-          const labelText = p.label || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
-          const activeCls = idx === state.selectedPointIndex ? " active-row" : "";
-          return `
-            <tr class="pt-row${activeCls}" data-pt-idx="${idx}">
-              <td>
-                <div class="pt-cell" title="${esc(labelText)}">
-                  <span class="pt-num">${idx + 1}</span>
-                  <span class="pt-label">${esc(labelText)}</span>
-                </div>
-              </td>
-              <td>${dc}</td>
-              <td>${dm}</td>
-              ${dpCell}
-              <td><button class="del-pt-btn" data-del-idx="${idx}" aria-label="Remove point ${idx + 1}" title="Remove point ${idx + 1}">×</button></td>
-            </tr>`;
-        })
-        .join("");
-    }
-
-    function setMidpointControlsEnabled(enabled) {
-      elCopyCentroid.disabled = !enabled;
-      elCopyMinimax.disabled = !enabled;
-      elPubCentroid.disabled = !enabled;
-      elPubMinimax.disabled = !enabled;
-      elLinkCentroid.classList.toggle("disabled", !enabled);
-      elLinkMinimax.classList.toggle("disabled", !enabled);
-    }
-
-    function setPointActionsEnabled(hasPoints) {
-      elBtnFit.disabled = !hasPoints;
-      elBtnShare.disabled = !hasPoints;
-      elBtnClear.disabled = !hasPoints;
-    }
-
-    function focusOnCoord(pt, minZoom = 13) {
-      if (!pt) return;
-      state.center = { lat: clamp(pt.lat, -85, 85), lng: pt.lng };
-      state.zoom = clamp(Math.max(state.zoom, minZoom), 2, 18);
-      renderMap();
-    }
-
-    function updatePinPopoverPosition() {
-      const pt = state.points[state.selectedPointIndex];
-      if (!pt) {
-        elPinPopover.classList.add("hidden");
-        return;
-      }
-      const { x, y } = latLngToPx(pt.lat, pt.lng);
-      const w = elMap.clientWidth;
-      const h = elMap.clientHeight;
-      if (x < -20 || x > w + 20 || y < 20 || y > h + 20) {
-        elPinPopover.classList.add("hidden");
-        return;
-      }
-      elPinPopover.classList.remove("hidden");
-      const clampedX = clamp(x, 100, Math.max(100, w - 100));
-      const clampedY = clamp(y, 92, h - 10);
-      elPinPopover.style.left = `${Math.round(clampedX)}px`;
-      elPinPopover.style.top = `${Math.round(clampedY)}px`;
-    }
-
-    function openPinPopover(idx) {
-      const pt = state.points[idx];
-      if (!pt) return;
-      state.selectedPointIndex = idx;
-      elPopoverTitle.textContent = pt.label ? `P${idx + 1} · ${pt.label}` : `Point ${idx + 1}`;
-      elPopoverCoords.textContent = `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
-      renderDistanceTable();
-      renderOverlay();
-      updatePinPopoverPosition();
-    }
-
-    function closePinPopover() {
-      if (state.selectedPointIndex === -1 && elPinPopover.classList.contains("hidden")) return;
-      state.selectedPointIndex = -1;
-      elPinPopover.classList.add("hidden");
-      renderDistanceTable();
-      renderOverlay();
-    }
-
-    function selectPub(idx, shouldFocus = true) {
-      const pub = state.pubs[idx];
-      if (!pub) return;
-      state.selectedPubIndex = idx;
-      renderPubCard();
-      renderDistanceTable();
-      if (shouldFocus) {
-        focusOnCoord(pub, 13);
-      } else {
-        renderOverlay();
-      }
-    }
-
-    function recompute(shouldFit = false) {
-      state.points = parseCoords(elInput.value);
-      state.hoveredPointIndex = -1;
-      state.selectedPointIndex = -1;
-      elPinPopover.classList.add("hidden");
-      elPtCount.textContent = `${state.points.length} pt${state.points.length === 1 ? "" : "s"}`;
-      setPointActionsEnabled(state.points.length > 0);
-      saveCoords(elInput.value);
-
-      state.pubs = [];
-      state.pubAnchor = null;
-      elCardPub.classList.add("hidden");
-      elThPub.classList.add("hidden");
-
-      if (state.points.length < 2) {
-        state.centroid = null;
-        state.minimax = null;
-        elMidpointsSection.classList.add("hidden");
-        elOnePointHint.classList.toggle("hidden", state.points.length !== 1);
-        elValCentroid.textContent = "—";
-        elValMinimax.textContent = "—";
-        elValRadius.textContent = "";
-        setMidpointControlsEnabled(false);
-        renderDistanceTable();
-        if (shouldFit && state.points.length === 1) fitBounds();
-        renderMap();
-        return;
-      }
-
-      elMidpointsSection.classList.remove("hidden");
-      elOnePointHint.classList.add("hidden");
-
-      state.centroid = sphericalCentroid(state.points);
-      state.minimax = smallestEnclosingCircle(state.points);
-      setMidpointControlsEnabled(true);
-
-      elValCentroid.textContent = fmtCoord(state.centroid);
-      elLinkCentroid.href = mapsUrl(state.centroid);
-
-      elValMinimax.textContent = fmtCoord(state.minimax);
-      elValRadius.textContent = `Max ${state.minimax.radiusKm.toFixed(1)} km`;
-      elLinkMinimax.href = mapsUrl(state.minimax);
-
-      renderDistanceTable();
-      if (shouldFit) fitBounds();
-      renderMap();
-    }
-
-    function fitBounds() {
-      if (!state.points.length) return;
+    function fitPoints(pts) {
+      if (!pts.length) return;
       const w = elMap.clientWidth || 360;
       const h = elMap.clientHeight || 360;
 
-      if (state.points.length === 1) {
-        state.center = { lat: state.points[0].lat, lng: state.points[0].lng };
+      if (pts.length === 1) {
+        state.center = { lat: pts[0].lat, lng: pts[0].lng };
         state.zoom = 13;
         return;
       }
 
-      const lats = state.points.map((p) => p.lat);
-      const lngs = state.points.map((p) => p.lng);
+      const lats = pts.map((p) => p.lat);
+      const lngs = pts.map((p) => p.lng);
       const minLat = Math.min(...lats), maxLat = Math.max(...lats);
       const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
 
@@ -1450,7 +2154,7 @@
       for (let z = 16; z >= 2; z -= 0.25) {
         const dx = Math.abs(lngToTileX(maxLng, z) - lngToTileX(minLng, z)) * TILE_SIZE;
         const dy = Math.abs(latToTileY(minLat, z) - latToTileY(maxLat, z)) * TILE_SIZE;
-        if (dx <= w * 0.72 && dy <= h * 0.72) {
+        if (dx <= w * 0.7 && dy <= h * 0.68) {
           state.zoom = z;
           return;
         }
@@ -1458,30 +2162,14 @@
       state.zoom = 2;
     }
 
-    // --- Add / Remove points ---
-    function appendPoint(pt, label, statusMsg, shouldFit = false) {
-      state.lastInputSnapshot = elInput.value;
-      const cleanLabel = (label || "").replace(/\|/g, "-").trim();
-      const line = cleanLabel ? `${fmtCoord(pt)} | ${cleanLabel}` : fmtCoord(pt);
-      const prefix = elInput.value.trim() ? elInput.value.trim() + "\n" : "";
-      elInput.value = `${prefix}${line}`;
-      recompute(shouldFit);
-      setStatus(statusMsg, 5000, true);
+    function focusOnCoord(pt, minZoom = 13.5) {
+      if (!pt) return;
+      state.center = { lat: clamp(pt.lat, -85, 85), lng: pt.lng };
+      state.zoom = clamp(Math.max(state.zoom, minZoom), 2, 18);
+      renderMap();
     }
 
-    function removePointAt(idx) {
-      const target = state.points[idx];
-      if (!target) return;
-      state.lastInputSnapshot = elInput.value;
-      const lines = elInput.value.split(/\r?\n/);
-      lines.splice(target.lineIndex, 1);
-      elInput.value = lines.filter((l) => l.trim() !== "").join("\n");
-      const name = target.label ? `P${idx + 1} (${target.label})` : `P${idx + 1}`;
-      recompute(false);
-      setStatus(`Removed ${name}`, 5000, true);
-    }
-
-    // --- Rendering ---
+    // --- Tile & SVG Overlay Rendering ---
     function renderTiles() {
       const w = elMap.clientWidth;
       const h = elMap.clientHeight;
@@ -1534,101 +2222,115 @@
 
     function renderOverlay() {
       const parts = [];
-      const showCentroid = state.centroid && (state.mode === "both" || state.mode === "centroid");
-      const showMinimax = state.minimax && (state.mode === "both" || state.mode === "minimax");
+      const activeMid = activeCenter();
+      const activePub = state.step === 3 && state.pubs.length ? state.pubs[state.selectedPubIndex] : null;
 
-      if (showMinimax && state.minimax.radiusKm > 0) {
-        const mPx = latLngToPx(state.minimax.lat, state.minimax.lng);
-        const metersPerPx = (156543.03392 * Math.cos(toRad(state.minimax.lat))) / 2 ** state.zoom;
-        const rPx = (state.minimax.radiusKm * 1000) / metersPerPx;
+      // Step 2: Enclosing circle for Fairest Center
+      if (state.step === 2 && state.centerMode === "fairest" && state.fairest?.radiusKm > 0) {
+        const mPx = latLngToPx(state.fairest.lat, state.fairest.lng);
+        const metersPerPx = (156543.03392 * Math.cos(toRad(state.fairest.lat))) / 2 ** state.zoom;
+        const rPx = (state.fairest.radiusKm * 1000) / metersPerPx;
         parts.push(
-          `<circle cx="${mPx.x}" cy="${mPx.y}" r="${rPx}" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,4" />`
+          `<circle cx="${mPx.x}" cy="${mPx.y}" r="${rPx}" fill="rgba(5,150,105,0.08)" stroke="#059669" stroke-width="1.6" stroke-dasharray="6,4" />`
         );
       }
 
-      const drawLines = (target, color, showLabels) => {
-        const tPx = latLngToPx(target.lat, target.lng);
+      // Step 2: Converging lines from each person to active midpoint with km pills
+      if (state.step === 2 && activeMid) {
+        const lineColor = state.centerMode === "fairest" ? "#059669" : "#e11d48";
+        const tPx = latLngToPx(activeMid.lat, activeMid.lng);
         for (const p of state.points) {
           const pPx = latLngToPx(p.lat, p.lng);
           parts.push(
-            `<line x1="${pPx.x}" y1="${pPx.y}" x2="${tPx.x}" y2="${tPx.y}" stroke="${color}" stroke-width="1.5" stroke-opacity="0.7" stroke-dasharray="4,3" />`
+            `<line x1="${pPx.x}" y1="${pPx.y}" x2="${tPx.x}" y2="${tPx.y}" stroke="${lineColor}" stroke-width="1.8" stroke-opacity="0.72" stroke-dasharray="5,3" />`
           );
-          if (showLabels) {
-            const mx = (pPx.x + tPx.x) / 2;
-            const my = (pPx.y + tPx.y) / 2;
-            const label = `${haversineKm(p, target).toFixed(1)} km`;
-            parts.push(
-              `<rect x="${mx - 22}" y="${my - 8}" width="44" height="15" rx="3" fill="rgba(255,255,255,0.88)" stroke="${color}" stroke-width="0.8" />`,
-              `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">${label}</text>`
-            );
-          }
+          const mx = (pPx.x + tPx.x) / 2;
+          const my = (pPx.y + tPx.y) / 2;
+          const label = `${haversineKm(p, activeMid).toFixed(1)} km`;
+          parts.push(
+            `<rect x="${mx - 23}" y="${my - 8}" width="46" height="16" rx="4" fill="rgba(255,255,255,0.92)" stroke="${lineColor}" stroke-width="0.9" />`,
+            `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${label}</text>`
+          );
         }
-      };
+      }
 
-      if (showCentroid) drawLines(state.centroid, "#ef4444", state.mode === "centroid");
-      if (showMinimax) drawLines(state.minimax, "#10b981", state.mode === "minimax");
+      // Step 3: Converging amber lines from each person to the selected pub
+      if (state.step === 3 && activePub) {
+        const pubPx = latLngToPx(activePub.lat, activePub.lng);
+        for (const p of state.points) {
+          const pPx = latLngToPx(p.lat, p.lng);
+          parts.push(
+            `<line x1="${pPx.x}" y1="${pPx.y}" x2="${pubPx.x}" y2="${pubPx.y}" stroke="#d97706" stroke-width="1.8" stroke-opacity="0.7" stroke-dasharray="5,3" />`
+          );
+        }
+      }
 
-      // Input point markers
+      // Crew Pins (visible across all steps)
       state.points.forEach((p, i) => {
         const { x, y } = latLngToPx(p.lat, p.lng);
         const isHovered = i === state.hoveredPointIndex;
         const isSelected = i === state.selectedPointIndex;
         if (isSelected) {
-          parts.push(`<circle cx="${x}" cy="${y}" r="16" fill="rgba(37,99,235,0.22)" stroke="#1d4ed8" stroke-width="2" />`);
+          parts.push(`<circle cx="${x}" cy="${y}" r="17" fill="rgba(37,99,235,0.22)" stroke="#1d4ed8" stroke-width="2" />`);
         } else if (isHovered) {
           parts.push(`<circle cx="${x}" cy="${y}" r="15" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.2" />`);
         }
         parts.push(
-          `<circle cx="${x}" cy="${y}" r="${isHovered || isSelected ? 11 : 10}" fill="${isSelected ? "#1d4ed8" : "#2563eb"}" stroke="#ffffff" stroke-width="2" />`,
-          `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${i + 1}</text>`
+          `<circle cx="${x}" cy="${y}" r="${isHovered || isSelected ? 11.5 : 10.5}" fill="${isSelected ? "#1d4ed8" : "#2563eb"}" stroke="#ffffff" stroke-width="2.2" />`,
+          `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${i + 1}</text>`
         );
-        if (p.label) {
-          const shortLbl = p.label.length > 22 ? p.label.slice(0, 21) + "…" : p.label;
-          parts.push(
-            `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e3a8a" paint-order="stroke" stroke="#ffffff" stroke-width="3">${esc(shortLbl)}</text>`
-          );
-        }
+        const lbl = displayLabel(p, i);
+        const shortLbl = lbl.length > 20 ? lbl.slice(0, 19) + "…" : lbl;
+        parts.push(
+          `<text x="${x}" y="${y + 23}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a" paint-order="stroke" stroke="#ffffff" stroke-width="3.2">${esc(shortLbl)}</text>`
+        );
       });
 
-      if (showCentroid) {
-        const { x, y } = latLngToPx(state.centroid.lat, state.centroid.lng);
-        parts.push(
-          `<circle cx="${x}" cy="${y}" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2" />`,
-          `<text x="${x}" y="${y - 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c" paint-order="stroke" stroke="#fff" stroke-width="3">Average</text>`
-        );
-      }
-      if (showMinimax) {
-        const { x, y } = latLngToPx(state.minimax.lat, state.minimax.lng);
-        parts.push(
-          `<rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" transform="rotate(45 ${x} ${y})" fill="#10b981" stroke="#ffffff" stroke-width="2" />`,
-          `<text x="${x}" y="${y + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="#047857" paint-order="stroke" stroke="#fff" stroke-width="3">Fairest</text>`
-        );
-      }
+      // Midpoint Marker (prominent on Step 2, subtle reference dot on Step 3)
+      if (state.step === 2 && state.average && state.fairest) {
+        const isAvg = state.centerMode === "average";
+        const aPx = latLngToPx(state.average.lat, state.average.lng);
+        const fPx = latLngToPx(state.fairest.lat, state.fairest.lng);
 
-      if (state.pubs.length) {
-        const activePub = state.pubs[state.selectedPubIndex];
-        if (state.pubAnchor && activePub) {
-          const aPx = latLngToPx(state.pubAnchor.lat, state.pubAnchor.lng);
-          const pPx = latLngToPx(activePub.lat, activePub.lng);
+        // Draw inactive center subtly first, then active center on top
+        if (isAvg) {
           parts.push(
-            `<line x1="${aPx.x}" y1="${aPx.y}" x2="${pPx.x}" y2="${pPx.y}" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2" />`
+            `<rect x="${fPx.x - 5}" y="${fPx.y - 5}" width="10" height="10" transform="rotate(45 ${fPx.x} ${fPx.y})" fill="#059669" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.5" />`,
+            `<circle cx="${aPx.x}" cy="${aPx.y}" r="9" fill="#e11d48" stroke="#ffffff" stroke-width="2.4" />`,
+            `<text x="${aPx.x}" y="${aPx.y - 13}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">Average Center</text>`
+          );
+        } else {
+          parts.push(
+            `<circle cx="${aPx.x}" cy="${aPx.y}" r="6" fill="#e11d48" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.5" />`,
+            `<rect x="${fPx.x - 7.5}" y="${fPx.y - 7.5}" width="15" height="15" transform="rotate(45 ${fPx.x} ${fPx.y})" fill="#059669" stroke="#ffffff" stroke-width="2.4" />`,
+            `<text x="${fPx.x}" y="${fPx.y - 14}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">Fairest Center</text>`
           );
         }
+      } else if (state.step === 3 && activeMid) {
+        const mPx = latLngToPx(activeMid.lat, activeMid.lng);
+        parts.push(
+          `<circle cx="${mPx.x}" cy="${mPx.y}" r="5.5" fill="${state.centerMode === "fairest" ? "#059669" : "#e11d48"}" fill-opacity="0.7" stroke="#ffffff" stroke-width="1.8" />`
+        );
+      }
 
+      // Pub Markers (Step 3)
+      if (state.step === 3 && state.pubs.length) {
         state.pubs.forEach((p, idx) => {
           if (idx === state.selectedPubIndex) return;
           const { x, y } = latLngToPx(p.lat, p.lng);
           parts.push(
-            `<circle cx="${x}" cy="${y}" r="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />`
+            `<circle cx="${x}" cy="${y}" r="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />`,
+            `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400e">${idx + 1}</text>`
           );
         });
 
         if (activePub) {
           const { x, y } = latLngToPx(activePub.lat, activePub.lng);
           parts.push(
-            `<circle cx="${x}" cy="${y}" r="10" fill="#d97706" stroke="#ffffff" stroke-width="2" />`,
-            `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">P</text>`,
-            `<text x="${x}" y="${y - 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">${esc(activePub.name)}</text>`
+            `<circle cx="${x}" cy="${y}" r="18" fill="rgba(217,119,6,0.2)" stroke="#d97706" stroke-width="1.5" />`,
+            `<circle cx="${x}" cy="${y}" r="12" fill="#d97706" stroke="#ffffff" stroke-width="2.5" />`,
+            `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">P</text>`,
+            `<text x="${x}" y="${y - 16}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#78350f" paint-order="stroke" stroke="#ffffff" stroke-width="4">${esc(activePub.name)}</text>`
           );
         }
       }
@@ -1642,7 +2344,66 @@
       updatePinPopoverPosition();
     }
 
-    // --- Hit testing for points & pub markers ---
+    // --- Pin Popover ---
+    function updatePinPopoverPosition() {
+      const pt = state.points[state.selectedPointIndex];
+      if (!pt) {
+        elPinPopover.classList.add("hidden");
+        return;
+      }
+      const { x, y } = latLngToPx(pt.lat, pt.lng);
+      const w = elMap.clientWidth;
+      const h = elMap.clientHeight;
+      if (x < -20 || x > w + 20 || y < 20 || y > h + 20) {
+        elPinPopover.classList.add("hidden");
+        return;
+      }
+      elPinPopover.classList.remove("hidden");
+      const clampedX = clamp(x, 114, Math.max(114, w - 114));
+      const clampedY = clamp(y, 128, h - 10);
+      elPinPopover.style.left = `${Math.round(clampedX)}px`;
+      elPinPopover.style.top = `${Math.round(clampedY)}px`;
+    }
+
+    function openPinPopover(idx) {
+      const pt = state.points[idx];
+      if (!pt) return;
+      state.selectedPointIndex = idx;
+      elPopoverTag.textContent = `Person ${idx + 1}`;
+      elPopoverNameInput.value = pt.label || "";
+      elPopoverNameInput.placeholder = `Person ${idx + 1}`;
+
+      const editable = state.step === 1;
+      elPopoverNameInput.readOnly = !editable;
+      elPopoverActions.classList.toggle("hidden", !editable);
+
+      if (state.step === 1) {
+        elPopoverMeta.textContent = pt.sub || `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
+      } else if (state.step === 2 && activeCenter()) {
+        const d = haversineKm(pt, activeCenter()).toFixed(1);
+        elPopoverMeta.textContent = `${d} km straight-line to ${activeCenterName()}`;
+      } else if (state.step === 3 && state.pubs[state.selectedPubIndex]) {
+        const pub = state.pubs[state.selectedPubIndex];
+        const d = haversineKm(pt, pub).toFixed(1);
+        elPopoverMeta.textContent = `${d} km straight-line to ${pub.name}`;
+      } else {
+        elPopoverMeta.textContent = pt.sub || `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`;
+      }
+
+      if (state.step === 1) renderStep1();
+      renderOverlay();
+      updatePinPopoverPosition();
+    }
+
+    function closePinPopover() {
+      if (state.selectedPointIndex === -1 && elPinPopover.classList.contains("hidden")) return;
+      state.selectedPointIndex = -1;
+      elPinPopover.classList.add("hidden");
+      if (state.step === 1) renderStep1();
+      renderOverlay();
+    }
+
+    // --- Hit Testing ---
     function findHitPointIndex(mapX, mapY, radiusPx) {
       let bestIdx = -1;
       let bestDist = radiusPx;
@@ -1658,6 +2419,7 @@
     }
 
     function findHitPubIndex(mapX, mapY, radiusPx) {
+      if (state.step !== 3) return -1;
       let bestIdx = -1;
       let bestDist = radiusPx;
       for (let i = state.pubs.length - 1; i >= 0; i--) {
@@ -1671,7 +2433,7 @@
       return bestIdx;
     }
 
-    // --- Unified Mouse + Touch Pan, Pinch-to-Zoom, Long-Press Add & Pin Popover ---
+    // --- Map Pointer Events (Pan, Pinch-to-Zoom, Step-1 Long-Press/Click Add) ---
     const pointers = new Map();
     let gesture = null;
     let longPressTimer = null;
@@ -1733,14 +2495,12 @@
         gesture = null;
         startSingleDrag({ x: e.clientX, y: e.clientY }, hadSearchOpen || hadPopoverOpen);
 
-        // On touch, long-press empty map to drop a pin cleanly without accidental taps
-        if (e.pointerType === "touch") {
+        // Long-press to drop pin is ONLY active on Step 1 (Crew)
+        if (state.step === 1 && e.pointerType === "touch") {
           const rect = elMap.getBoundingClientRect();
           const downX = e.clientX - rect.left;
           const downY = e.clientY - rect.top;
-          const overMarker =
-            findHitPointIndex(downX, downY, 24) !== -1 ||
-            findHitPubIndex(downX, downY, 22) !== -1;
+          const overMarker = findHitPointIndex(downX, downY, 24) !== -1;
 
           if (!overMarker) {
             longPressRingTimer = setTimeout(() => {
@@ -1756,7 +2516,7 @@
               cancelLongPress();
               try { navigator.vibrate?.(20); } catch {}
               const pt = pxToLatLng(downX, downY);
-              appendPoint(pt, "", `Added P${state.points.length + 1}`);
+              addPoint(pt.lat, pt.lng, "", "", `Added Person ${state.points.length + 1}`);
             }, 460);
           }
         }
@@ -1766,14 +2526,13 @@
     });
 
     elMap.addEventListener("pointermove", (e) => {
-      // Hover feedback on desktop when not dragging
       if (!pointers.has(e.pointerId)) {
         if (e.pointerType === "mouse" && pointers.size === 0) {
           const rect = elMap.getBoundingClientRect();
           const mx = e.clientX - rect.left;
           const my = e.clientY - rect.top;
           const hitPt = findHitPointIndex(mx, my, 16);
-          const hitPub = hitPt === -1 ? findHitPubIndex(mx, my, 14) : -1;
+          const hitPub = hitPt === -1 ? findHitPubIndex(mx, my, 16) : -1;
           elMap.classList.toggle("over-marker", hitPt !== -1 || hitPub !== -1);
           if (hitPt !== state.hoveredPointIndex) {
             state.hoveredPointIndex = hitPt;
@@ -1862,26 +2621,9 @@
         const clickX = e.clientX - rect.left;
         const clickY = e.clientY - rect.top;
         const hitRadius = e.pointerType === "touch" ? 24 : 16;
-        const hitIdx = findHitPointIndex(clickX, clickY, hitRadius);
 
-        if (hitIdx !== -1) {
-          const now = Date.now();
-          const isDouble =
-            state.lastMarkerTap &&
-            state.lastMarkerTap.index === hitIdx &&
-            now - state.lastMarkerTap.time < 420;
-
-          if (isDouble) {
-            state.lastMarkerTap = null;
-            removePointAt(hitIdx);
-          } else {
-            state.lastMarkerTap = { index: hitIdx, time: now };
-            openPinPopover(hitIdx);
-          }
-          return;
-        }
-
-        const hitPubIdx = findHitPubIndex(clickX, clickY, e.pointerType === "touch" ? 22 : 14);
+        // Check pub markers first on Step 3
+        const hitPubIdx = findHitPubIndex(clickX, clickY, e.pointerType === "touch" ? 24 : 16);
         if (hitPubIdx !== -1) {
           closePinPopover();
           selectPub(hitPubIdx, false);
@@ -1889,14 +2631,35 @@
           return;
         }
 
-        // Empty map click/tap
+        // Check crew pins
+        const hitIdx = findHitPointIndex(clickX, clickY, hitRadius);
+        if (hitIdx !== -1) {
+          if (state.step === 1) {
+            const now = Date.now();
+            const isDouble =
+              state.lastMarkerTap &&
+              state.lastMarkerTap.index === hitIdx &&
+              now - state.lastMarkerTap.time < 420;
+            if (isDouble) {
+              state.lastMarkerTap = null;
+              removePointAt(hitIdx);
+              return;
+            }
+            state.lastMarkerTap = { index: hitIdx, time: now };
+          }
+          openPinPopover(hitIdx);
+          return;
+        }
+
+        // Empty map tap/click
         state.lastMarkerTap = null;
         if (completed.hadOpenOverlay) {
           closePinPopover();
           return;
         }
 
-        if (e.pointerType === "touch") {
+        // On Steps 2 & 3, map pin-dropping is locked off (double-tap zooms)
+        if (state.step !== 1 || e.pointerType === "touch") {
           const now = Date.now();
           const isDoubleTap =
             state.lastEmptyTap &&
@@ -1908,15 +2671,16 @@
             changeZoom(1, { x: clickX, y: clickY });
           } else {
             state.lastEmptyTap = { x: clickX, y: clickY, time: now };
-            if (state.points.length < 2) {
+            if (state.step === 1 && e.pointerType === "touch" && state.points.length < 2) {
               setStatus("Long-press the map to drop a pin.", 2200);
             }
           }
           return;
         }
 
+        // Desktop Step 1 click drops a pin
         const pt = pxToLatLng(clickX, clickY);
-        appendPoint(pt, "", `Added P${state.points.length + 1}`);
+        addPoint(pt.lat, pt.lng, "", "", `Added Person ${state.points.length + 1}`);
       }
     }
 
@@ -1949,104 +2713,16 @@
       changeZoom(e.deltaY < 0 ? 1 : -1, { x: e.clientX - rect.left, y: e.clientY - rect.top });
     }, { passive: false });
 
-    document.getElementById("zoom-in").addEventListener("click", () => changeZoom(1));
-    document.getElementById("zoom-out").addEventListener("click", () => changeZoom(-1));
-    document.getElementById("btn-expand-map").addEventListener("click", () => {
-      document.body.classList.toggle("map-expanded");
-      setTimeout(renderMap, 220);
-    });
+    function selectPub(idx, shouldFocus = true) {
+      const pub = state.pubs[idx];
+      if (!pub) return;
+      state.selectedPubIndex = idx;
+      renderStep3();
+      renderOverlay();
+      if (shouldFocus) focusOnCoord(pub, 13.5);
+    }
 
-    window.addEventListener("resize", renderMap);
-
-    // --- Search bindings ---
-    elBtnSearch.addEventListener("click", handleSearchSubmit);
-    elSearchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleSearchSubmit();
-      } else if (e.key === "Escape") {
-        hideSearchResults();
-      }
-    });
-
-    elSearchResults.addEventListener("click", (e) => {
-      const item = e.target.closest(".search-result-item[data-idx]");
-      if (!item || !elSearchResults._results) return;
-      const chosen = elSearchResults._results[parseInt(item.dataset.idx, 10)];
-      if (chosen) {
-        appendPoint(chosen, chosen.label, `Added ${chosen.label}`, true);
-        elSearchInput.value = "";
-      }
-      hideSearchResults();
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrap")) hideSearchResults();
-    });
-
-    // --- GPS ("Use My Location") ---
-    document.getElementById("btn-gps").addEventListener("click", (e) => {
-      if (!navigator.geolocation) {
-        setStatus("Geolocation is not supported in this browser.");
-        return;
-      }
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      setStatus("Getting GPS fix...", 12000);
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          btn.disabled = false;
-          const pt = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          const acc = Math.round(pos.coords.accuracy);
-          appendPoint(pt, "My location", `Added your location (±${acc} m)`, true);
-        },
-        (err) => {
-          btn.disabled = false;
-          const msg =
-            err.code === 1
-              ? "Location permission denied (requires HTTPS)."
-              : err.code === 3
-              ? "GPS timed out. Try again."
-              : "Could not determine location.";
-          setStatus(msg, 4500);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-      );
-    });
-
-    // --- Shareable Link & Clear ---
-    document.getElementById("btn-share").addEventListener("click", async () => {
-      if (!state.points.length) {
-        setStatus("Add at least one point before sharing.");
-        return;
-      }
-      const encoded = state.points
-        .map((p) => {
-          const base = `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
-          return p.label ? `${base}|${encodeURIComponent(p.label)}` : base;
-        })
-        .join(";");
-      const shareUrl = `${location.origin}${location.pathname}#pts=${encoded}`;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Midpoint Visualizer", url: shareUrl });
-          return;
-        } catch {}
-      }
-      copyText(shareUrl, "share link");
-    });
-
-    document.getElementById("btn-clear").addEventListener("click", () => {
-      if (!elInput.value.trim()) return;
-      state.lastInputSnapshot = elInput.value;
-      elInput.value = "";
-      recompute(false);
-      setStatus("Cleared all points.", 5000, true);
-    });
-
-    // --- Status & Undo ---
+    // --- Floating Toast & Undo ---
     let statusTimer = null;
     function setStatus(msg, duration = 3000, showUndo = false) {
       elStatus.textContent = msg;
@@ -2064,121 +2740,346 @@
     }
 
     elBtnUndo.addEventListener("click", () => {
-      if (state.lastInputSnapshot === null) return;
-      elInput.value = state.lastInputSnapshot;
-      state.lastInputSnapshot = null;
-      recompute(false);
+      if (!state.lastPointsSnapshot) return;
+      state.points = state.lastPointsSnapshot;
+      state.lastPointsSnapshot = null;
+      state.selectedPointIndex = -1;
+      invalidatePubs();
+      recomputeCenters();
+      renderWizard();
+      renderMap();
       setStatus("Undid last change.");
     });
 
-    // --- UI bindings & localStorage ---
-    elInput.addEventListener("input", () => recompute(false));
-    elBtnFit.addEventListener("click", () => {
-      if (state.points.length) {
-        fitBounds();
-        renderMap();
+    // --- Share Link Builder & Parser ---
+    async function sharePubPlan() {
+      const pub = state.pubs[state.selectedPubIndex];
+      if (!pub || !state.points.length) return;
+
+      const ptsEncoded = state.points
+        .map((p) => {
+          const base = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+          return p.label ? `${base}|${encodeURIComponent(p.label)}` : base;
+        })
+        .join(";");
+
+      const pubEncoded = [
+        `${pub.lat.toFixed(5)},${pub.lng.toFixed(5)}`,
+        encodeURIComponent(pub.name),
+        encodeURIComponent(pub.address || ""),
+      ].join("|");
+
+      const hash = `#pts=${ptsEncoded}&mode=${state.centerMode}&pub=${pubEncoded}`;
+      const shareUrl = `${location.origin}${location.pathname}${hash}`;
+      const shareText = `Pints at ${pub.name}? Found the middle for everyone:`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Find Us a Pub: ${pub.name}`,
+            text: shareText,
+            url: shareUrl,
+          });
+          return;
+        } catch {}
+      }
+      copyText(`${shareText} ${shareUrl}`, "invite link");
+    }
+
+    function loadFromHashOrStorage() {
+      const rawHash = location.hash.replace(/^#/, "");
+      if (rawHash.includes("pts=")) {
+        const params = new URLSearchParams(rawHash);
+        const ptsParam = params.get("pts") || "";
+        const modeParam = params.get("mode");
+        const pubParam = params.get("pub");
+
+        const loadedPts = ptsParam
+          .split(";")
+          .map((entry) => {
+            const [coords, lbl] = entry.split("|");
+            if (!coords) return null;
+            const [latStr, lngStr] = coords.split(",");
+            const lat = parseFloat(latStr);
+            const lng = parseFloat(lngStr);
+            if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+            return {
+              lat,
+              lng,
+              label: lbl ? decodeURIComponent(lbl) : "",
+              sub: "",
+            };
+          })
+          .filter(Boolean);
+
+        if (loadedPts.length) {
+          state.points = loadedPts;
+          if (modeParam === "fairest" || modeParam === "average") {
+            state.centerMode = modeParam;
+          }
+          recomputeCenters();
+
+          if (pubParam && state.points.length >= 2) {
+            const [pCoords, pName, pAddr] = pubParam.split("|");
+            const [pLatStr, pLngStr] = (pCoords || "").split(",");
+            const pLat = parseFloat(pLatStr);
+            const pLng = parseFloat(pLngStr);
+            if (!Number.isNaN(pLat) && !Number.isNaN(pLng)) {
+              const anchor = activeCenter();
+              state.pubs = [
+                {
+                  lat: pLat,
+                  lng: pLng,
+                  name: pName ? decodeURIComponent(pName) : "Shared Pub",
+                  address: pAddr ? decodeURIComponent(pAddr) : "",
+                  distKm: anchor ? haversineKm(anchor, { lat: pLat, lng: pLng }) : 0,
+                },
+              ];
+              state.selectedPubIndex = 0;
+              state.pubSearchedForMode = state.centerMode;
+              state.sharedOnlyPub = true;
+              state.step = 3;
+              return;
+            }
+          }
+
+          state.step = state.points.length >= 2 ? 2 : 1;
+          return;
+        }
+      }
+
+      // Otherwise restore from localStorage
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.points)) {
+            state.points = parsed.points.filter(
+              (p) => typeof p.lat === "number" && typeof p.lng === "number"
+            );
+          }
+          if (parsed.centerMode === "fairest" || parsed.centerMode === "average") {
+            state.centerMode = parsed.centerMode;
+          }
+          recomputeCenters();
+        }
+      } catch {}
+    }
+
+    // --- Event Bindings ---
+    // Stepper clicks
+    [elNavStep1, elNavStep2, elNavStep3].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetStep = parseInt(btn.dataset.step, 10);
+        if (targetStep !== state.step) goToStep(targetStep);
+      });
+    });
+
+    // Footer Back & Primary CTA
+    elBtnFooterBack.addEventListener("click", () => {
+      if (state.step === 2) goToStep(1);
+      else if (state.step === 3) goToStep(2);
+    });
+
+    elBtnFooterPrimary.addEventListener("click", () => {
+      if (state.step === 1) goToStep(2);
+      else if (state.step === 2) goToStep(3);
+      else if (state.step === 3) sharePubPlan();
+    });
+
+    // Step 1: Search, GPS, Clear, Crew List
+    elBtnSearch.addEventListener("click", handleSearchSubmit);
+    elSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSearchSubmit();
+      } else if (e.key === "Escape") {
+        hideSearchResults();
       }
     });
 
-    elPopoverRemove.addEventListener("click", () => {
-      if (state.selectedPointIndex !== -1) {
-        removePointAt(state.selectedPointIndex);
+    elSearchResults.addEventListener("click", (e) => {
+      const item = e.target.closest(".search-result-item[data-idx]");
+      if (!item || !elSearchResults._results) return;
+      const chosen = elSearchResults._results[parseInt(item.dataset.idx, 10)];
+      if (chosen) {
+        addPoint(chosen.lat, chosen.lng, chosen.label, chosen.subtitle, `Added ${chosen.label}`, true);
+        elSearchInput.value = "";
+      }
+      hideSearchResults();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) hideSearchResults();
+    });
+
+    elBtnGps.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Geolocation is not supported in this browser.");
+        return;
+      }
+      elBtnGps.disabled = true;
+      setStatus("Getting GPS fix...", 12000);
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          elBtnGps.disabled = false;
+          const acc = Math.round(pos.coords.accuracy);
+          addPoint(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            "Me",
+            `GPS (±${acc} m)`,
+            `Added your location (±${acc} m)`,
+            true
+          );
+        },
+        (err) => {
+          elBtnGps.disabled = false;
+          const msg =
+            err.code === 1
+              ? "Location permission denied (requires HTTPS)."
+              : err.code === 3
+              ? "GPS timed out. Try again."
+              : "Could not determine location.";
+          setStatus(msg, 4500);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    });
+
+    elBtnClear.addEventListener("click", () => {
+      if (!state.points.length) return;
+      snapshotPoints();
+      state.points = [];
+      state.selectedPointIndex = -1;
+      invalidatePubs();
+      recomputeCenters();
+      renderWizard();
+      renderMap();
+      setStatus("Cleared the crew.", 5000, true);
+    });
+
+    // Crew List interactions (rename, focus, remove)
+    elCrewList.addEventListener("input", (e) => {
+      const inp = e.target.closest("input[data-rename-idx]");
+      if (!inp) return;
+      const idx = parseInt(inp.dataset.renameIdx, 10);
+      renamePointAt(idx, inp.value);
+      if (state.selectedPointIndex === idx) {
+        elPopoverNameInput.value = inp.value;
       }
     });
-    elPopoverClose.addEventListener("click", closePinPopover);
 
-    elDistBody.addEventListener("click", (e) => {
+    elCrewList.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.matches("input[data-rename-idx]")) {
+        e.target.blur();
+      }
+    });
+
+    elCrewList.addEventListener("click", (e) => {
       const delBtn = e.target.closest("button[data-del-idx]");
       if (delBtn) {
         removePointAt(parseInt(delBtn.dataset.delIdx, 10));
         return;
       }
-      const row = e.target.closest("tr[data-pt-idx]");
-      if (!row) return;
-      const idx = parseInt(row.dataset.ptIdx, 10);
-      const pt = state.points[idx];
-      if (!pt) return;
-      focusOnCoord(pt, 13);
-      openPinPopover(idx);
-    });
-
-    document.getElementById("mode-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-mode]");
-      if (!btn) return;
-      state.mode = btn.dataset.mode;
-      document.querySelectorAll("#mode-tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-      renderOverlay();
-    });
-
-    const copyText = (text, label) => {
-      const fallbackCopy = () => {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch {}
-        ta.remove();
-      };
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
+      const focusBtn = e.target.closest("button[data-focus-idx]");
+      if (focusBtn) {
+        const idx = parseInt(focusBtn.dataset.focusIdx, 10);
+        const pt = state.points[idx];
+        if (pt) {
+          focusOnCoord(pt, 13);
+          openPinPopover(idx);
+        }
       }
-      setStatus(`Copied ${label}`);
+    });
+
+    // Popover interactions
+    elPopoverNameInput.addEventListener("input", () => {
+      if (state.selectedPointIndex === -1 || state.step !== 1) return;
+      renamePointAt(state.selectedPointIndex, elPopoverNameInput.value);
+      const rowInput = elCrewList.querySelector(`input[data-rename-idx="${state.selectedPointIndex}"]`);
+      if (rowInput) rowInput.value = elPopoverNameInput.value;
+    });
+    elPopoverNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") elPopoverNameInput.blur();
+    });
+    elPopoverRemove.addEventListener("click", () => {
+      if (state.selectedPointIndex !== -1) removePointAt(state.selectedPointIndex);
+    });
+    elPopoverClose.addEventListener("click", closePinPopover);
+
+    // Step 2: Center mode choice cards & trip row focus
+    [elChoiceAverage, elChoiceFairest].forEach((card) => {
+      card.addEventListener("click", () => {
+        const nextMode = card.dataset.centerMode;
+        if (state.centerMode === nextMode) return;
+        state.centerMode = nextMode;
+        saveState();
+        renderWizard();
+        fitCurrentStep();
+      });
+    });
+
+    const handleTripRowClick = (e) => {
+      const row = e.target.closest(".trip-row[data-trip-focus]");
+      if (!row) return;
+      const idx = parseInt(row.dataset.tripFocus, 10);
+      const pt = state.points[idx];
+      if (pt) {
+        focusOnCoord(pt, 13);
+        openPinPopover(idx);
+      }
     };
-    elCopyCentroid.addEventListener("click", () => {
-      if (state.centroid) copyText(fmtCoord(state.centroid), "Average Center");
-    });
-    elCopyMinimax.addEventListener("click", () => {
-      if (state.minimax) copyText(fmtCoord(state.minimax), "Fairest Center");
-    });
-    document.getElementById("copy-pub").addEventListener("click", () => {
+    elMiddleTrips.addEventListener("click", handleTripRowClick);
+    elPubTrips.addEventListener("click", handleTripRowClick);
+
+    // Step 3: Pub actions
+    elBtnCopyPub.addEventListener("click", () => {
       const pub = state.pubs[state.selectedPubIndex];
       if (pub) copyText(fmtCoord(pub), pub.name);
     });
 
-    elPubCentroid.addEventListener("click", () => findClosestPub(state.centroid, "Average Center"));
-    elPubMinimax.addEventListener("click", () => findClosestPub(state.minimax, "Fairest Center"));
-    document.getElementById("close-pub").addEventListener("click", clearPubs);
-
     elPubList.addEventListener("click", (e) => {
-      const item = e.target.closest(".pub-item[data-idx]");
+      const item = e.target.closest(".pub-item[data-pub-idx]");
       if (!item) return;
-      selectPub(parseInt(item.dataset.idx, 10), true);
+      selectPub(parseInt(item.dataset.pubIdx, 10), true);
     });
 
-    function saveCoords(val) {
-      try { localStorage.setItem(STORAGE_KEY, val); } catch {}
+    elBtnSwitchCenter.addEventListener("click", () => {
+      state.centerMode = state.centerMode === "average" ? "fairest" : "average";
+      saveState();
+      scoutPubs(true);
+    });
+
+    elBtnLoadMorePubs.addEventListener("click", () => scoutPubs(true));
+    document.getElementById("btn-retry-pubs").addEventListener("click", () => scoutPubs(true));
+    document.getElementById("btn-back-middle-empty").addEventListener("click", () => goToStep(2));
+
+    // Map toolbar buttons
+    document.getElementById("zoom-in").addEventListener("click", () => changeZoom(1));
+    document.getElementById("zoom-out").addEventListener("click", () => changeZoom(-1));
+    elBtnFitMap.addEventListener("click", fitCurrentStep);
+    document.getElementById("btn-expand-map").addEventListener("click", () => {
+      document.body.classList.toggle("map-expanded");
+      setTimeout(renderMap, 230);
+    });
+
+    // Keep map crisp on window/container resize
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => renderMap()).observe(elMap);
+    } else {
+      window.addEventListener("resize", renderMap);
     }
 
-    function loadInitialCoords() {
-      const hashMatch = location.hash.match(/pts=([^&]+)/);
-      if (hashMatch) {
-        const lines = hashMatch[1]
-          .split(";")
-          .map((entry) => {
-            const [coords, lbl] = entry.split("|");
-            if (!coords) return "";
-            const formatted = coords.replace(",", ", ");
-            return lbl ? `${formatted} | ${decodeURIComponent(lbl)}` : formatted;
-          })
-          .filter(Boolean);
-        if (lines.length) return lines.join("\n");
-      }
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved !== null) return saved;
-      } catch {}
-      return "";
-    }
-
-    // --- Init ---
+    // --- Boot ---
     function init() {
-      elInput.value = loadInitialCoords();
-      recompute(Boolean(elInput.value.trim()));
-      requestAnimationFrame(() => renderMap());
+      loadFromHashOrStorage();
+      renderWizard();
+      requestAnimationFrame(() => {
+        if (state.points.length) fitCurrentStep();
+        else renderMap();
+      });
     }
 
     if (document.readyState === "complete") {
